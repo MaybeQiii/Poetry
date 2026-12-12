@@ -1,0 +1,2712 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>الشِّعر — مكتبة الحفظ والمعاني</title>
+
+  <!-- Fonts: Amiri for Poetry, Tajawal for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border-color: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --verse-size: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-amiri { font-family: 'Amiri', Georgia, serif; }
+
+    /* Tactile Spring Press & Ripple */
+    button, a.btn-tactile {
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    button:active, a.btn-tactile:active, .btn-pressed {
+      transform: scale(0.94) !important;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: currentColor;
+      opacity: 0.2;
+      transform: scale(0);
+      animation: rippleAnim 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(2.8); opacity: 0; }
+    }
+
+    /* Active Recitation Button Glow */
+    .recitation-active-btn {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+      box-shadow: 0 0 14px rgba(5, 150, 105, 0.45);
+      animation: emeraldPulse 2.2s infinite ease-in-out;
+    }
+    @keyframes emeraldPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 18px rgba(5, 150, 105, 0.6); }
+    }
+
+    /* CRITICAL: Recitation Mode hides ALL explanations, strange words, context, connection, pronunciation */
+    .recitation-mode .strange-words-box,
+    .recitation-mode .explanation-box,
+    .recitation-mode .context-box,
+    .recitation-mode .connection-box,
+    .recitation-mode .pronunciation-box {
+      display: none !important;
+    }
+
+    /* Minimalist YouTube Icon Button */
+    .yt-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 28px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .yt-icon-btn:hover {
+      background-color: #FEF2F2;
+    }
+
+    /* Staggered Straight-Line Poetry Display */
+    .verse-stepped {
+      width: 100%;
+      max-width: 44rem;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.25rem 0;
+    }
+    .verse-stepped .hemi-sadr {
+      align-self: flex-start;
+      text-align: right;
+      border-right: 3px solid rgba(5, 150, 105, 0.5);
+      padding-right: 10px;
+      padding-left: 4px;
+      max-width: 100%;
+    }
+    .verse-stepped .hemi-ajuz {
+      align-self: flex-end;
+      text-align: left;
+      border-left: 3px solid rgba(217, 119, 6, 0.5);
+      padding-left: 10px;
+      padding-right: 4px;
+      max-width: 100%;
+    }
+
+    /* Classic Stacked Display */
+    .verse-classic {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      text-align: center;
+      padding: 0.25rem 0;
+    }
+
+    /* Single Straight Horizontal Line Hemistich */
+    .hemistich-line {
+      font-family: 'Amiri', Georgia, serif;
+      font-size: var(--verse-size);
+      line-height: 2.15;
+      color: var(--text-primary);
+      white-space: nowrap;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: baseline;
+      gap: 0.26em;
+      max-width: 100%;
+    }
+
+    .word-token {
+      display: inline-block;
+      padding: 0 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .word-token:hover {
+      background-color: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .word-token.saved-word {
+      background-color: var(--amber-soft);
+      border-bottom: 2px solid var(--amber);
+    }
+
+    /* Recitation Blur Mask */
+    .hemistich-box {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .hemistich-box.is-hidden {
+      cursor: pointer;
+      user-select: none;
+    }
+    .hemistich-box.is-hidden .hemistich-line {
+      filter: blur(11px);
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    .hemistich-box.is-hidden .reveal-hint {
+      display: flex;
+    }
+    .hemistich-box:not(.is-hidden) .reveal-hint {
+      display: none;
+    }
+
+    /* Smooth Accordion */
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .accordion-card.is-open > .accordion-body {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner { overflow: hidden; }
+    .accordion-chevron { transition: transform 0.22s ease; }
+    .accordion-card.is-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Active Audio Verse Highlight */
+    .verse-card.audio-active {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2), 0 8px 20px -6px rgba(5, 150, 105, 0.18);
+    }
+
+    /* 3D Anki Flip Card */
+    .anki-scene { perspective: 1000px; }
+    .anki-card {
+      position: relative;
+      width: 100%;
+      min-height: 265px;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.34, 1.35, 0.64, 1);
+      cursor: pointer;
+    }
+    .anki-card.is-flipped { transform: rotateY(180deg); }
+    .anki-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+    .anki-face-back { transform: rotateY(180deg); }
+
+    /* Trimmer Waveform Canvas */
+    canvas.wave-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .audio-slider { accent-color: #059669; }
+    .modal-backdrop.hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER (2 TABS ONLY + SETTINGS) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button data-action="go-home" class="flex items-center gap-2 text-right shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+          <i class="fa-solid fa-feather-pointed text-sm"></i>
+        </div>
+        <div class="leading-tight">
+          <h1 class="font-amiri text-xl font-bold text-slate-900 leading-none">الشِّعر</h1>
+          <span class="text-[10px] text-slate-500 block mt-0.5 hidden sm:block">مكتبة الحفظ والمعاني</span>
+        </div>
+      </button>
+
+      <!-- 2 Clean Top Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+        <button data-action="switch-tab" data-tab="library" id="tabBtn-library" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white shadow-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-book-open text-[11px]"></i>
+          <span>المكتبة</span>
+        </button>
+        <button data-action="switch-tab" data-tab="wallet" id="tabBtn-wallet" class="px-4 py-1.5 rounded-xl text-slate-600 flex items-center gap-1.5">
+          <i class="fa-solid fa-bookmark text-[11px]"></i>
+          <span>المحفظة</span>
+          <span id="headerWalletBadge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold leading-none">0</span>
+        </button>
+      </nav>
+
+      <!-- Settings Gear -->
+      <button data-action="open-settings" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center shrink-0" title="الإعدادات">
+        <i class="fa-solid fa-gear text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 pb-20">
+
+    <!-- TAB 1: المكتبة -->
+    <section id="view-library" class="space-y-4">
+      <div id="libraryMount" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: المحفظة (SAVED WORDS + ANKI SM-2) -->
+    <section id="view-wallet" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-3xl p-2 shadow-2xs grid grid-cols-2 gap-1.5 text-xs font-bold">
+        <button data-action="switch-wallet-sub" data-sub="words" id="walletSubBtn-words" class="py-2.5 rounded-2xl bg-emerald-600 text-white shadow-xs flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-bookmark"></i>
+          <span>الكلمات المحفوظة</span>
+        </button>
+        <button data-action="switch-wallet-sub" data-sub="anki" id="walletSubBtn-anki" class="py-2.5 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>مراجعة Anki</span>
+        </button>
+      </div>
+
+      <!-- Saved Words -->
+      <div id="walletSub-words" class="space-y-3.5">
+        <div class="bg-white border border-slate-200 rounded-3xl p-3.5 shadow-2xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">المحفوظة: <span id="walletTotalCount">0</span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">للمراجعة: <span id="walletDueCount">0</span></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-action="copy-all-wallet" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 flex items-center gap-1"><i class="fa-regular fa-copy"></i><span>نسخ الكل</span></button>
+              <button data-action="clear-wallet-ask" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i><span>مسح الكل</span></button>
+            </div>
+          </div>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="walletSearchInput" placeholder="ابحث في الكلمات المحفوظة..." class="w-full pr-9 pl-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+        <div id="walletCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Anki SM-2 -->
+      <div id="walletSub-anki" class="hidden space-y-4">
+        <div id="ankiEmptyBox" class="bg-white border border-dashed border-slate-300 rounded-3xl p-10 text-center space-y-2">
+          <i class="fa-solid fa-layer-group text-3xl text-slate-400"></i>
+          <p class="text-sm font-bold text-slate-800">لا توجد بطاقات للمراجعة بعد</p>
+          <p class="text-xs text-slate-500">انقر على أي كلمة في الأبيات واحفظها في المحفظة لتظهر هنا.</p>
+        </div>
+
+        <div id="ankiActiveBox" class="hidden bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span id="ankiProgressBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">بطاقة 1 من 1</span>
+            <button data-action="anki-restart" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 font-bold">إعادة الجلسة</button>
+          </div>
+
+          <div class="anki-scene">
+            <div data-action="anki-flip" id="ankiCardEl" class="anki-card">
+              <div class="anki-face bg-slate-50 border-2 border-slate-200 p-5 flex flex-col items-center justify-center text-center space-y-3">
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">تذكّر المعنى ثم انقر لقلب البطاقة</span>
+                <h3 id="ankiFrontWord" class="font-amiri text-4xl font-bold text-slate-900"></h3>
+                <p id="ankiFrontVerse" class="font-amiri text-lg text-slate-500 leading-relaxed"></p>
+              </div>
+              <div class="anki-face anki-face-back bg-white border-2 border-emerald-500 p-5 flex flex-col justify-center space-y-3 overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <h4 id="ankiBackWord" class="font-amiri text-2xl font-bold text-emerald-700"></h4>
+                  <span id="ankiBackSource" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
+                  <span class="font-bold text-amber-900 block mb-0.5">المعنى اللغوي:</span>
+                  <p id="ankiBackGeneral" class="text-slate-800 leading-relaxed"></p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+                  <span class="font-bold text-emerald-900 block mb-0.5">في سياق البيت:</span>
+                  <p id="ankiBackContext" class="text-slate-800 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="ankiRatingRow" class="hidden grid grid-cols-3 gap-2.5 text-xs font-bold">
+            <button data-action="anki-rate" data-q="3" class="py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 flex flex-col items-center">
+              <span>صعب</span><span class="text-[10px] font-normal">مراجعة قريبة</span>
+            </button>
+            <button data-action="anki-rate" data-q="4" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex flex-col items-center">
+              <span>جيد</span><span id="ankiHintGood" class="text-[10px] font-normal">يوم</span>
+            </button>
+            <button data-action="anki-rate" data-q="5" class="py-2.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 flex flex-col items-center">
+              <span>سهل</span><span id="ankiHintEasy" class="text-[10px] font-normal">4 أيام</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Persistent Audio Elements -->
+  <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
+  <audio id="poemAudioEl" class="hidden" preload="metadata"></audio>
+
+  <!-- ==================== MODAL: WORD DICTIONARY ==================== -->
+  <div id="wordModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white border border-slate-200 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+      <button data-action="close-modal" data-target="wordModal" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <div class="text-center space-y-1">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">معجم المفردة</span>
+        <h3 id="modalWordTitle" class="font-amiri text-4xl font-bold text-emerald-700 pt-1"></h3>
+        <p id="modalWordRoot" class="text-xs font-semibold text-slate-500"></p>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+        <p id="modalVerseContext" class="font-amiri text-lg leading-loose text-slate-800"></p>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+          <span class="font-bold text-amber-900 block mb-1"><i class="fa-solid fa-book ml-1"></i>المعنى اللغوي:</span>
+          <p id="modalGeneralMeaning" class="text-slate-800 leading-relaxed"></p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+          <span class="font-bold text-emerald-900 block mb-1"><i class="fa-solid fa-scroll ml-1"></i>المعنى في سياق البيت:</span>
+          <p id="modalContextMeaning" class="text-slate-800 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button data-action="toggle-word-wallet" id="modalWalletBtn" class="py-3 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm"></button>
+        <button data-action="copy-modal-word" class="py-3 px-3 rounded-xl bg-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-regular fa-copy"></i><span>نسخ للمذكرة</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EMBEDDED YOUTUBE PLAYER (NO RECITER NAME) ==================== -->
+  <div id="ytModal" data-action="close-yt-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl relative space-y-3.5">
+      <button data-action="close-yt" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <div class="pl-10">
+        <h3 id="ytModalTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug"></h3>
+      </div>
+      <div class="relative w-full rounded-2xl overflow-hidden bg-black shadow-md" style="padding-top: 56.25%;">
+        <iframe id="ytIframe" class="absolute inset-0 w-full h-full border-0" src="" title="YouTube Player" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+        <a id="ytExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="btn-tactile py-2.5 px-3 rounded-xl bg-red-600 text-white flex items-center justify-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i><span>فتح في يوتيوب</span>
+        </a>
+        <button data-action="copy-yt-link" class="py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center gap-1.5">
+          <i class="fa-regular fa-copy"></i><span>نسخ الرابط</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM YOUTUBE LINK ==================== -->
+  <div id="linkYtModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 shadow-2xl relative space-y-4">
+      <button data-action="close-modal" data-target="linkYtModal" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="text-sm font-bold text-slate-900">ربط رابط يوتيوب</h3>
+      <input type="url" id="customYtInput" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-500">
+      <button data-action="save-custom-yt" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">حفظ الرابط</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRECISION AUDIO TRIMMER ==================== -->
+  <div id="trimmerModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative my-auto space-y-4">
+      <button data-action="close-trimmer" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <div class="border-b border-slate-200 pb-3 pl-9">
+        <span id="trimmerBadge" class="inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold mb-1">قص البيت 1</span>
+        <p id="trimmerVerseText" class="font-amiri text-lg font-bold text-slate-900 leading-relaxed"></p>
+      </div>
+      <!-- Zoomed Interactive Waveform Canvas -->
+      <div class="h-20 bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden relative" id="trimWaveWrap">
+        <canvas id="trimWaveCanvas" class="wave-canvas"></canvas>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 flex items-center justify-between text-xs font-mono" dir="ltr">
+        <span class="text-slate-500">الوقت الحالي:</span>
+        <span id="trimLiveTime" class="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">00:00.0</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+        <button data-action="trim-set-start" class="py-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl">تعيين البداية</button>
+        <button data-action="trim-toggle-play" class="py-2.5 bg-slate-800 text-white rounded-xl">تشغيل / إيقاف</button>
+        <button data-action="trim-set-end" class="py-2.5 bg-amber-50 text-amber-900 border border-amber-200 rounded-xl">تعيين النهاية</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-2.5 space-y-1.5">
+          <div class="flex justify-between font-bold text-emerald-900"><span>البداية</span><span id="trimStartVal" class="font-mono" dir="ltr">00:00.0</span></div>
+          <div class="grid grid-cols-4 gap-1 font-mono text-[11px]" dir="ltr">
+            <button data-action="trim-nudge" data-side="start" data-delta="-0.5" class="py-1.5 bg-white border border-emerald-200 rounded-lg">-0.5s</button>
+            <button data-action="trim-nudge" data-side="start" data-delta="-0.1" class="py-1.5 bg-white border border-emerald-200 rounded-lg">-0.1s</button>
+            <button data-action="trim-nudge" data-side="start" data-delta="0.1" class="py-1.5 bg-white border border-emerald-200 rounded-lg">+0.1s</button>
+            <button data-action="trim-nudge" data-side="start" data-delta="0.5" class="py-1.5 bg-white border border-emerald-200 rounded-lg">+0.5s</button>
+          </div>
+        </div>
+        <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-2.5 space-y-1.5">
+          <div class="flex justify-between font-bold text-amber-900"><span>النهاية</span><span id="trimEndVal" class="font-mono" dir="ltr">00:00.0</span></div>
+          <div class="grid grid-cols-4 gap-1 font-mono text-[11px]" dir="ltr">
+            <button data-action="trim-nudge" data-side="end" data-delta="-0.5" class="py-1.5 bg-white border border-amber-200 rounded-lg">-0.5s</button>
+            <button data-action="trim-nudge" data-side="end" data-delta="-0.1" class="py-1.5 bg-white border border-amber-200 rounded-lg">-0.1s</button>
+            <button data-action="trim-nudge" data-side="end" data-delta="0.1" class="py-1.5 bg-white border border-amber-200 rounded-lg">+0.1s</button>
+            <button data-action="trim-nudge" data-side="end" data-delta="0.5" class="py-1.5 bg-white border border-amber-200 rounded-lg">+0.5s</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+        <button data-action="trim-preview" data-mode="full" class="py-2.5 bg-emerald-600 text-white rounded-xl">معاينة كامل</button>
+        <button data-action="trim-preview" data-mode="start" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl">فحص البداية</button>
+        <button data-action="trim-preview" data-mode="end" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl">فحص النهاية</button>
+      </div>
+      <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs cursor-pointer">
+        <span class="font-semibold text-slate-700">ربط النهاية ببداية البيت التالي تلقائياً</span>
+        <input type="checkbox" id="trimAutoLinkCheck" class="w-4 h-4 accent-emerald-600" checked>
+      </label>
+      <div class="flex items-center gap-2">
+        <button data-action="trim-save" class="flex-1 py-3 bg-emerald-600 text-white font-bold rounded-xl text-xs shadow-sm">حفظ القص والإغلاق</button>
+        <button data-action="trim-reset" class="px-4 py-3 bg-red-50 text-red-600 border border-red-200 font-bold rounded-xl text-xs"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT BOOK / ADD BOOK / ADD SNIPPET ==================== -->
+  <div id="bookModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 shadow-2xl relative space-y-4">
+      <button data-action="close-modal" data-target="bookModal" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="bookModalTitle" class="text-sm font-bold text-slate-900">إضافة كتاب جديد</h3>
+      <input type="text" id="bookTitleInput" placeholder="اسم الكتاب..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-500">
+      <button data-action="save-book-modal" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">حفظ</button>
+    </div>
+  </div>
+
+  <div id="snippetModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 shadow-2xl relative my-auto space-y-3 text-xs">
+      <button data-action="close-modal" data-target="snippetModal" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="text-sm font-bold text-slate-900">إضافة مقتطف شعري</h3>
+      <input type="text" id="snipTitle" placeholder="عنوان قصير للمقتطف" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" id="snipPoet" placeholder="الشاعر (اختياري)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+        <input type="text" id="snipPage" placeholder="رقم الصفحة (اختياري)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+      </div>
+      <textarea id="snipVerses" rows="3" placeholder="اكتب الأبيات: كل بيت في سطر، وافصل الصدر عن العجز بـ ***" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-amiri text-sm"></textarea>
+      <input type="text" id="snipContext" placeholder="سياق الصفحة ومن المقصود (اختياري)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+      <input type="text" id="snipExplain" placeholder="الشرح بالعامي" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+      <input type="text" id="snipKeys" placeholder="مفاتيح الكلمات الغريبة (مثال: الكلمة: معناها | الكلمة2: معناها)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+      <button data-action="save-snippet" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold">إضافة المقتطف</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS (NO JSON BACKUP) ==================== -->
+  <div id="settingsModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-5">
+      <button data-action="close-modal" data-target="settingsModal" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-gear text-emerald-600"></i><span>إعدادات القراءة والعرض</span></h3>
+
+      <div class="space-y-2">
+        <span class="text-xs font-bold text-slate-600 block">طريقة عرض الأبيات</span>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button data-action="set-layout" data-layout="stepped" id="layoutBtn-stepped" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800">المسار المتدرج</button>
+          <button data-action="set-layout" data-layout="classic" id="layoutBtn-classic" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800">العرض التقليدي</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-bold">
+          <span class="text-slate-600">حجم خط الأبيات</span>
+          <span id="fontSizeLabel" class="text-emerald-600 font-mono">20px</span>
+        </div>
+        <input type="range" id="fontSizeRange" min="16" max="28" step="1" value="20" class="audio-slider w-full cursor-pointer">
+      </div>
+
+      <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs cursor-pointer">
+        <span class="font-semibold text-slate-800">إظهار التشكيل الكامل</span>
+        <input type="checkbox" id="settingShowTashkeel" class="w-4 h-4 accent-emerald-600" checked>
+      </label>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div id="confirmModal" data-action="close-modal-bg" class="modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">تأكيد</h3>
+      <p id="confirmDesc" class="text-xs text-slate-500 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+        <button data-action="close-modal" data-target="confirmModal" class="py-2.5 rounded-xl bg-slate-100 text-slate-700">إلغاء</button>
+        <button data-action="confirm-accept" class="py-2.5 rounded-xl bg-red-600 text-white">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== 1. STORAGE KEYS & INDEXEDDB ==================== */
+      const KEYS = {
+        wallet: 'poetry_wallet_v1',
+        anki: 'poetry_anki_v1',
+        settings: 'poetry_settings_v1',
+        customBooks: 'poetry_custom_books_v1',
+        timings: 'poetry_audio_timings_v1'
+      };
+
+      const memFallback = {};
+      function safeGet(k, def) {
+        try {
+          const v = localStorage.getItem(k);
+          return v ? JSON.parse(v) : def;
+        } catch (e) {
+          return memFallback[k] !== undefined ? memFallback[k] : def;
+        }
+      }
+      function safeSet(k, v) {
+        memFallback[k] = v;
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      const AudioDB = {
+        dbName: 'PoetryAudioDB',
+        store: 'audioFiles',
+        open() {
+          return new Promise((res, rej) => {
+            try {
+              const req = indexedDB.open(this.dbName, 1);
+              req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(this.store)) db.createObjectStore(this.store, { keyPath: 'id' });
+              };
+              req.onsuccess = (e) => res(e.target.result);
+              req.onerror = (e) => rej(e.target.error);
+            } catch (err) { rej(err); }
+          });
+        },
+        async put(id, data) {
+          try {
+            const db = await this.open();
+            return await new Promise((res, rej) => {
+              const tx = db.transaction(this.store, 'readwrite');
+              tx.objectStore(this.store).put({ id, ...data });
+              tx.oncomplete = () => res(true);
+              tx.onerror = (e) => rej(e.target.error);
+            });
+          } catch (e) { return false; }
+        },
+        async get(id) {
+          try {
+            const db = await this.open();
+            return await new Promise((res, rej) => {
+              const tx = db.transaction(this.store, 'readonly');
+              const req = tx.objectStore(this.store).get(id);
+              req.onsuccess = () => res(req.result || null);
+              req.onerror = (e) => rej(e.target.error);
+            });
+          } catch (e) { return null; }
+        },
+        async del(id) {
+          try {
+            const db = await this.open();
+            return await new Promise((res, rej) => {
+              const tx = db.transaction(this.store, 'readwrite');
+              tx.objectStore(this.store).delete(id);
+              tx.oncomplete = () => res(true);
+              tx.onerror = (e) => rej(e.target.error);
+            });
+          } catch (e) { return false; }
+        }
+      };
+
+      /* ==================== 2. MINIMAL YOUTUBE SVG ICON ==================== */
+      const YT_SVG = `<svg viewBox="0 0 28 20" width="24" height="17" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#DC2626"/><polygon points="11,5.5 20,10 11,14.5" fill="#FFFFFF"/></svg>`;
+
+      /* ==================== 3. BA'IYYAH IBN AL-QAYYIM (26 VERSES CONTINUOUS) ==================== */
+      const BAIYYAH_VERSES = [
+        { num: 1, sadr: 'يَا رَامِياً بِسِهَامِ اللَّحْظِ مُجْتَهِداً', ajuz: 'أَنْتَ الْقَتِيلُ بِمَا تَرْمِي فَلَا تُصِبِ', strangeWords: [['اللَّحْظِ', 'النظر بمؤخر العين'], ['فَلَا تُصِبِ', 'لا تظن أنك تصيب غيرك بل تقتل نفسك']], explain: 'يا اللي تطلق نظراتك المحرمة باجتهاد، ترى أنت القتيل الأول بسهامك مو غيرك!' },
+        { num: 2, sadr: 'وَبَاعِثَ الطَّرْفِ يَرْتَادُ الشِّفَاءَ لَهُ', ajuz: 'تَوَقَّهُ إِنَّهُ يَرْتَدُّ بِالْعَطَبِ', strangeWords: [['الطَّرْفِ', 'العين والبصر'], ['يَرْتَادُ', 'يطلب ويبحث'], ['تَوَقَّهُ', 'احذره'], ['الْعَطَبِ', 'الهلاك']], explain: 'يا اللي ترسل عينك تدور بها راحة وشفاء لقلبك، احذر منها لأنها بترجع لك بالهلاك والتعب.' },
+        { num: 3, sadr: 'تَرْجُو الشِّفَاءَ بِأَحْدَاقٍ بِهَا مَرَضٌ', ajuz: 'فَهَلْ سَمِعْتَ بِبُرْءٍ جَاءَ مِنْ عَطَبِ', strangeWords: [['بِأَحْدَاقٍ', 'عيون'], ['بِبُرْءٍ', 'شفاء وعافية']], explain: 'تتمنى الشفاء من عيون هي أصلاً مريضة؟ عمرك سمعت بعلاج وشفاء يجي من مصدر الهلاك؟' },
+        { num: 4, sadr: 'وَمُفْنِياً نَفْسَهُ فِي إِثْرِ أَقْبَحِهِمْ', ajuz: 'وَصْفاً لِلَطْخِ جَمَالٍ فِيهِ مُسْتَلَبِ', strangeWords: [['مُفْنِياً', 'مُهلكاً ومضيّعاً'], ['لَطْخِ جَمَالٍ', 'مسحة جمال ظاهرية قليلة'], ['مُسْتَلَبِ', 'زائل ومسروق سريعاً']], explain: 'ومضيّع نفسك ورا شخص صفاته الباطنة قبيحة، بس عشان قشرة جمال خارجية بتزول وتروح.' },
+        { num: 5, sadr: 'وَوَاهِباً عُمْرَهُ فِي مِثْلِ ذَا سَفَهاً', ajuz: 'لَوْ كُنْتَ تَعْرِفُ قَدْرَ الْعُمْرِ لَمْ تَهَبِ', strangeWords: [['سَفَهاً', 'طيشاً وخفة عقل'], ['لَمْ تَهَبِ', 'لم تفرّط فيه وتعطه بلا مقابل']], explain: 'وقاعد تهدي عمرك الثمين في هالشيء بطيش وجهل؛ لو تعرف قيمة عمرك ما فرّطت فيه أبد.' },
+        { num: 6, sadr: 'وَبَائِعاً طِيبَ عَيْشٍ مَا لَهُ خَطَرٌ', ajuz: 'بِطَيْفِ عَيْشٍ مِنَ الْآلَامِ مُنْتَهَبِ', strangeWords: [['مَا لَهُ خَطَرٌ', 'لا مثيل له ولا يُقدّر بثمن'], ['طَيْفِ عَيْشٍ', 'خيال لذة عابرة'], ['مُنْتَهَبِ', 'مختطف ومليء بالألم']], explain: 'تبيع حلاوة الحياة الحقيقية اللي ما لها ثمن، بلذة خيالية عابرة كلها هموم وآلام!' },
+        { num: 7, sadr: 'غُبِنْتَ وَاللَّهِ غُبْناً فَاحِشاً فَلَوِ اسْـ', ajuz: 'ـتَرْجَعْتَ ذَا الْعَقْدَ لَمْ تُغْبَنْ وَلَمْ تَخِبِ', strangeWords: [['غُبِنْتَ', 'خُدعت وخسرت في الصفقة'], ['فَاحِشاً', 'شديداً جداً'], ['ذَا الْعَقْدَ', 'هذه الصفقة الخاسرة']], explain: 'والله إنك انخدعت وخسرت خسارة فادحة، ولو تراجعت عن هالصفقة وتبت ما خسرت ولا خبت.' },
+        { num: 8, sadr: 'وَوَارِداً صَفْوَ عَيْشٍ كُلُّهُ كَدَرٌ', ajuz: 'أَمَامَكَ الْوِرْدُ صَفْواً لَيْسَ بِالْكَذِبِ', strangeWords: [['وَارِداً', 'قادماً للشرب'], ['كَدَرٌ', 'عَكَر وتعب'], ['الْوِرْدُ', 'المنهل الصافي وهو طريق الله والجنة']], explain: 'تحسب إنك بتشرب من حياة صافية وهي كلها عَكَر، بينما المنهل الصافي الحقيقي قدامك ما فيه خداع.' },
+        { num: 9, sadr: 'وَحَاطِبَ اللَّيْلِ فِي الظَّلْمَاءِ مُنْتَصِباً', ajuz: 'لِكُلِّ دَاهِيَةٍ تَدْنُو مِنَ الْعَطَبِ', strangeWords: [['حَاطِبَ اللَّيْلِ', 'من يجمع الحطب بالظلام فلا يدري ما يلسعه'], ['دَاهِيَةٍ', 'مصيبة عظيمة'], ['تَدْنُو', 'تقرّب']], explain: 'حالك مثل اللي يجمع حطب في عز الظلام، معرض نفسه لكل مصيبة تقرّبه من الهلاك وهو ما يدري.' },
+        { num: 10, sadr: 'شَابَ الصِّبَا وَالتَّصَابِي بَعْدُ لَمْ يَشِبِ', ajuz: 'وَضَاعَ وَقْتُكَ بَيْنَ اللَّهْوِ وَاللَّعِبِ', strangeWords: [['الصِّبَا', 'الشباب'], ['التَّصَابِي', 'الميل لجهل الشباب وهواه']], explain: 'شبابك شاب وراح، وللحين نفسك متعلقة بالهوى والصبوة، ووقتك ضاع بين اللهو واللعب!' },
+        { num: 11, sadr: 'وَشَمْسُ عُمْرِكَ قَدْ حَانَ الْغُرُوبُ لَهَا', ajuz: 'وَالْفَيْءُ فِي الْأُفُقِ الشَّرْقِيِّ لَمْ يَغِبِ', strangeWords: [['حَانَ', 'قرب'], ['الْفَيْءُ', 'الظل الذي يمتد عند العصر، كناية عن قرب انقضاء العمر']], explain: 'شمس عمرك قربت تغرب وتنتهي، وعلامات النهاية واضحة قدامك ما اختفت.' },
+        { num: 12, sadr: 'وَفَازَ بِالْوَصْلِ مَنْ قَدْ فَازَ وَانْقَشَعَتْ', ajuz: 'عَنْ أُفْقِهِ ظُلُمَاتُ اللَّيْلِ وَالسُّحُبِ', strangeWords: [['بِالْوَصْلِ', 'القرب من الله والظفر برضاه'], ['انْقَشَعَتْ', 'زالت وتفرقت']], explain: 'اللي اجتهد فاز بقرب الله، وانزاحت عن طريقه وحياته كل ظلمات الهم والغفلة.' },
+        { num: 13, sadr: 'كَمْ ذَا التَّخَلُّفُ وَالدُّنْيَا قَدِ ارْتَحَلَتْ', ajuz: 'وَرُسْلُ رَبِّكَ قَدْ وَافَتْكَ فِي الطَّلَبِ', strangeWords: [['التَّخَلُّفُ', 'التأخر والكسل عن اللحاق'], ['رُسْلُ رَبِّكَ', 'نُذُر الشيب والكبر والمرض'], ['وَافَتْكَ', 'جاءتك']], explain: 'إلى متى هالتأخر والكسل والدنيا ماشية ومنتهية، ونذُر النهاية والشيب قد وصلتك وتناديك؟' },
+        { num: 14, sadr: 'مَا فِي الدِّيَارِ وَقَدْ سَارَتْ رَكَائِبُ مَنْ', ajuz: 'تَهْوَاهُ لِلصَّبِّ مِنْ سُكْنَى وَلَا أَرَبِ', strangeWords: [['رَكَائِبُ', 'قوافل ومطايا'], ['لِلصَّبِّ', 'المشتاق المحب'], ['أَرَبِ', 'حاجة ورغبة']], explain: 'بعد ما رحلت قوافل المحبين الصادقين، ما عاد للمشتاق أي راحة ولا حاجة في البقاء بهالدنيا الفانية.' },
+        { num: 15, sadr: 'فَأَفْرِشِ الْخَدَّ ذَيَّاكَ التُّرَابَ وَقُلْ', ajuz: 'مَا قَالَهُ صَاحِبُ الْأَشْوَاقِ فِي الْحِقَبِ', strangeWords: [['ذَيَّاكَ', 'ذلك'], ['الْحِقَبِ', 'السنون والدهور الماضية، ويقصد ذا الرمة']], explain: 'انطرح بتذلّل وخضوع وتوبة، وردد كلام المحب المشتاق في الزمن القديم:' },
+        { num: 16, sadr: 'مَا رَبْعُ مَيَّةَ مَحْفُوفاً يَطُوفُ بِهِ', ajuz: 'غَيْلَانُ أَشْهَى لَهُ مِنْ رَبْعِكَ الْخَرِبِ', strangeWords: [['رَبْعُ مَيَّةَ', 'دار محبوبة ذي الرمة'], ['غَيْلَانُ', 'اسم الشاعر ذي الرمة'], ['رَبْعِكَ الْخَرِبِ', 'ديار الأحبة الخالية']], explain: 'ما كانت دار ميّة اللي يدور حولها غيلان بشوق أحلى عنده من الوقوف بأطلال الأحبة الصادقين.' },
+        { num: 17, sadr: 'وَلَا الْخُدُودُ وَإِنْ أُدْمِينَ مِنْ ضَرَجٍ', ajuz: 'أَشْهَى إِلَى نَاظِرِي مِنْ خَدِّكَ التَّرِبِ', strangeWords: [['أُدْمِينَ مِنْ ضَرَجٍ', 'احمرّت خجلاً كالدم'], ['التَّرِبِ', 'المعفّر بالتراب تذللاً وخشوعاً لله']], explain: 'ولا خدود الحسان الموردة أحلى في عيني من خدّك المعفّر بالتراب خضوعاً وتوبةً لله.' },
+        { num: 18, sadr: 'مَنَازِلاً كَانَ يَهْوَاهَا وَيَأْلَفُهَا', ajuz: 'أَيَّامَ كَانَ مَنَالُ الْوَصْلِ عَنْ كَثَبِ', strangeWords: [['يَأْلَفُهَا', 'يأنس بها'], ['مَنَالُ الْوَصْلِ', 'إدراك القرب'], ['عَنْ كَثَبِ', 'عن قرب ويسر']], explain: 'منازل ومواقف طاعة كان يحبها ويأنس بها أيام ما كان القرب من الله قريب وميسر.' },
+        { num: 19, sadr: 'وَكُلَّمَا جُلِيَتْ تِلْكَ الرُّبُوعُ لَهُ', ajuz: 'يَهْوِي إِلَيْهَا هُوِيَّ الْمَاءِ فِي صَبَبِ', strangeWords: [['جُلِيَتْ', 'ظهرت وكُشفت'], ['الرُّبُوعُ', 'المنازل والديار'], ['هُوِيَّ الْمَاءِ فِي صَبَبِ', 'اندفاع الماء السريع في منحدر']], explain: 'وكل ما تذكّر تلك المنازل ولحظات القرب، اندفع قلبه لها بشوق سريع مثل اندفاع الماء في المنحدر.' },
+        { num: 20, sadr: 'أَحْيَا لَهُ الشَّوْقُ تَذْكَارَ الْعُهُودِ بِهَا', ajuz: 'فَلَوْ دَعَا الْقَلْبُ لِلسُّلْوَانِ لَمْ يُجِبِ', strangeWords: [['تَذْكَارَ', 'كثرة التذكّر'], ['لِلسُّلْوَانِ', 'النسيان والتعزّي']], explain: 'الشوق يحيي في قلبه ذكرى العهود القديمة، فلو حاول ينسى ويسلو قلبه ما يطاوعه أبد.' },
+        { num: 21, sadr: 'هَذَا وَكَمْ مَنْزِلٍ فِي الْأَرْضِ يَأْلَفُهُ', ajuz: 'وَمَا لَهُ فِي سِوَاهَا الدَّهْرَ مِنْ رَغَبِ', strangeWords: [['رَغَبِ', 'رغبة وشوق']], explain: 'ومع إن في الأرض منازل كثيرة ممكن يسكنها، إلا إن قلبه ما يرغب ولا يشتاق طول عمره إلا لمنازل القرب من الله.' },
+        { num: 22, sadr: 'مَا فِي الْخِيَامِ أَخُو وَجْدٍ يُرِيحُكَ إِنْ', ajuz: 'بَثَثْتَهُ بَعْضَ شَأْنِ الْحُبِّ فَاغْتَرِبِ', strangeWords: [['أَخُو وَجْدٍ', 'صاحب شوق صادق'], ['بَثَثْتَهُ', 'أخبرته وشكوت له'], ['فَاغْتَرِبِ', 'اعتزل الغافلين واسلك طريق القلة']], explain: 'ما حولك من الغافلين أحد يفهم شوقك أو يريحك لو فضفضت له؛ فاختَر العزلة والغربة مع أهل الحق.' },
+        { num: 23, sadr: 'وَأَسْرِ فِي غَمَرَاتِ اللَّيْلِ مُهْتَدِياً', ajuz: 'بِنَفْحَةِ الطِّيبِ لَا بِالنَّارِ وَالْحَطَبِ', strangeWords: [['أَسْرِ', 'سِرْ ليلاً في طريق الله'], ['غَمَرَاتِ اللَّيْلِ', 'ظلماته وشدائده'], ['بِنَفْحَةِ الطِّيبِ', 'أثر الوحي والذكر']], explain: 'وامشِ في طريقك لله في ظلمات الفتن، واجعل دليلك نور الوحي وريحه الطيبة، مو نار الشهوات والفتن.' },
+        { num: 24, sadr: 'وَعَادِ كُلَّ أَخِي جُبْنٍ وَمَعْجَزَةٍ', ajuz: 'وَحَارِبِ النَّفْسَ لَا تُلْقِيكَ فِي الْحَرَبِ', strangeWords: [['مَعْجَزَةٍ', 'كسل وعجز'], ['الْحَرَبِ', 'السلب والهلاك والضياع']], explain: 'ابتعد عن كل كسول وجبان يثبّطك، وجاهد نفسك الأمّارة بالسوء قبل لا ترميك في الضياع والهلاك.' },
+        { num: 25, sadr: 'وَخُذْ لِنَفْسِكَ نُوراً تَسْتَضِيءُ بِهِ', ajuz: 'يَوْمَ اقْتِسَامِ الْوَرَى الْأَنْوَارَ بِالرُّتَبِ', strangeWords: [['الْوَرَى', 'الخلق والناس'], ['بِالرُّتَبِ', 'حسب درجات إيمانهم وأعمالهم']], explain: 'وتزوّد من الحين بنور الطاعة والإيمان عشان ينوّر لك طريقك يوم القيامة يوم تتوزع الأنوار على قدر الأعمال.' },
+        { num: 26, sadr: 'فَالْجِسْرُ ذُو ظُلُمَاتٍ لَيْسَ يَقْطَعُهُ', ajuz: 'إِلَّا بِنُورٍ يُنَجِّي الْعَبْدَ فِي الْكُرَبِ', strangeWords: [['الْجِسْرُ', 'الصراط المنصوب على جهنم'], ['الْكُرَبِ', 'الشدائد والأهوال']], explain: 'لأن الصراط فوقه ظلمات شديدة ما يقدر أحد يعبره إلا بنور إيمانه اللي ينجّيه في تلك الأهوال.' }
+      ];
+
+      /* ==================== 4. BOOK 2: 7 TOPIC FOLDERS & ALL 59 EXCERPTS ==================== */
+      const DEFAULT_TOPICS = [
+        { id: 't1', title: 'الاعتدال والثبات عند الشدائد', icon: 'fa-scale-balanced' },
+        { id: 't2', title: 'الأخلاق والمروءة والإحسان', icon: 'fa-hand-holding-heart' },
+        { id: 't3', title: 'الشجاعة ومواجهة الهمّ والأوهام', icon: 'fa-shield-halved' },
+        { id: 't4', title: 'لذة العلم والعمل وترك الفراغ', icon: 'fa-book-open-reader' },
+        { id: 't5', title: 'الحمد والشكر والرضا والقناعة', icon: 'fa-heart' },
+        { id: 't6', title: 'الدعاء والالتجاء إلى الله', icon: 'fa-hands-praying' },
+        { id: 't7', title: 'معاملة الناس وتجاهل الأذى وكلامهم', icon: 'fa-mountain-sun' }
+      ];
+
+      const DEFAULT_EXCERPTS = [
+        /* 1. الاعتدال والثبات عند الشدائد (11) */
+        { id: 'e1', topic: 't1', page: '٤٩', title: 'قوة التحمّل وكتمان الشكوى', poet: 'تأبّط شرّاً', ytId: 'yYkdwZCjBdI',
+          verses: [['قَلِيلُ التَّشَكِّي لِلْمُهِمِّ يُصِيبُهُ', 'كَثِيرُ النَّوَى شَتَّى الْهَوَى وَالْمَسَالِكِ']],
+          context: 'وصف الرجل القوي الجَلْد الذي لا يكثر التشكّي عند النوازل والملمات.',
+          explain: 'ما يتشكى ويتضجر إذا أصابته مصيبة، وهمّته عالية ومسالكه في الحياة واسعة.',
+          strangeWords: [['لِلْمُهِمِّ', 'الأمر الشديد المقلق'], ['النَّوَى', 'البعد والأسفار'], ['شَتَّى', 'متفرقة ومتعددة']]
+        },
+        { id: 'e2', topic: 't1', page: '٤٩', title: 'انشراح الصدر عند الشدائد', poet: 'أبو تمام', ytId: 'zkrO4itHQcs',
+          verses: [
+            ['لَا تَدْعُوَنَّ نُوحَ بْنَ عَمْرٍو دَعْوَةً', 'لِلْخَطْبِ إِلَّا أَنْ يَكُونَ جَلِيلَا'],
+            ['يَقِظٌ إِذَا مَا الْمُشْكِلَاتُ عَرَوْنَهُ', 'أَلْفَيْتَهُ الْمُتَبَسِّمَ الْبُهْلُولَا'],
+            ['ثَبْتُ الْمَقَامِ يَرَى الْقَبِيلَةَ وَاحِداً', 'وَيُرَى فَيَحْسَبُهُ الْقَبِيلُ قَبِيلَا']
+          ],
+          context: 'في بيان انشراح الصدر والثبات النفسي عند وقوع المصائب الكبار، ويمدح أبو تمام القائد نوح بن عمرو.',
+          explain: 'لا تفزّع نوح بن عمرو في أمر بسيط، اطلبه للمصائب الكبار؛ تلقاه ذكي وثابت ومبتسم في عز الأزمة، يشوف القبيلة كأنها واحد، ومن هيبته يشوفونه قبيلة كاملة.',
+          strangeWords: [['الْخَطْبِ', 'المصيبة العظيمة'], ['عَرَوْنَهُ', 'داهمنه فجأة'], ['أَلْفَيْتَهُ', 'وجدته'], ['الْبُهْلُولَا', 'السيد الضحوك البشوش'], ['ثَبْتُ الْمَقَامِ', 'راسخ لا يهتز']]
+        },
+        { id: 'e3', topic: 't1', page: '٦٩', title: 'المنحة في طيّ المحنة', poet: 'قال الأول', pron: 'تَسْتَقِلُّ (فتح التاء وكسر القاف وتشديد اللام)، طَيِّ (فتح الطاء وتشديد الياء)',
+          verses: [['كَمْ نِعْمَةٍ لَا تَسْتَقِلُّ بِشُكْرِهَا', 'لِلَّهِ فِي طَيِّ الْمَكَارِهِ كَامِنَةْ']],
+          context: 'شرح أن المكاره والمصائب قد تخفي في باطنها منَحاً ونِعماً عظيمة كما في قصة أم موسى ومريم عليهما السلام.',
+          explain: 'كم نعمة عظيمة ما تقدر توفي شكرها، تكون مخبّاة داخل المصائب والأشياء اللي تكرهها.',
+          strangeWords: [['لَا تَسْتَقِلُّ', 'لا تنهض ولا تطيق'], ['طَيِّ الْمَكَارِهِ', 'باطن الأمور المكروهة'], ['كَامِنَةْ', 'مستترة ومخفية']]
+        },
+        { id: 'e4', topic: 't1', page: '٧٠', title: 'ثبات كامل العقل', poet: 'ابن الوزير اليماني', pron: 'النُّهَى (ضم النون وفتح الهاء)، لِلْحَدَثَانِ (فتح الحاء والدال والثاء)',
+          verses: [['وَمَنْ كَمُلَتْ فِيهِ النُّهَى لَا يَسُرُّهُ', 'نَعِيمٌ وَلَا يَرْتَاعُ لِلْحَدَثَانِ']],
+          context: 'شرح حديث «عجباً لأمر المؤمن» ولزوم الاعتدال في السراء والضراء (ونبّه الشارح أن «لا يغره» أبلغ).',
+          explain: 'اللي اكتمل عقله ما يغتر بالنعيم ويطير به، ولا ينهار ويفزع من مصائب الزمن.',
+          strangeWords: [['النُّهَى', 'العقول'], ['يَرْتَاعُ', 'يفزع ويخاف'], ['لِلْحَدَثَانِ', 'نوائب الدهر وتقلباته']]
+        },
+        { id: 'e5', topic: 't1', page: '٧٣', title: 'خفايا القدر بين المحبوب والمكروه', poet: 'قال أحدهم', ytId: 'gUZtz2gsFWs',
+          verses: [
+            ['تَجْرِي الْأُمُورُ عَلَى حُكْمِ الْقَضَاءِ وَفِي', 'طَيِّ الْحَوَادِثِ مَحْبُوبٌ وَمَكْرُوهُ'],
+            ['وَرُبَّمَا سَرَّنِي مَا كُنْتُ أَحْذَرُهُ', 'وَرُبَّمَا سَاءَنِي مَا كُنْتُ أَرْجُوهُ']
+          ],
+          context: 'التذكير بأن عواقب الأمور بيد الله، وكم من مكروه فيه خير ومحبوب فيه شر، ولذا يلزم المؤمن الاعتدال.',
+          explain: 'الدنيا تمشي بقدر الله، وكم مرة جاني الخير من شيء كنت أخافه، وكم مرة جاني الضرر من شيء كنت أتمناه.',
+          strangeWords: [['طَيِّ الْحَوَادِثِ', 'داخل تقلبات الأيام'], ['أَحْذَرُهُ', 'أخاف وقوعه'], ['سَاءَنِي', 'أحزنني وأضرّني']]
+        },
+        { id: 'e6', topic: 't1', page: '٧٣', title: 'اتزان الشجعان في النصر والهزيمة', poet: 'كعب بن زهير', ytId: 'wBu7JHsOES0',
+          verses: [['لَا يَفْرَحُونَ إِذَا نَالَتْ رِمَاحُهُمُ', 'قَوْماً وَلَيْسُوا مَجَازِيعاً إِذَا نِيلُوا']],
+          context: 'مدح كعب بن زهير للصحابة رضي الله عنهم باتزانهم في النصر والشدة، فلا تبطرهم الغلبة ولا يكسرهم البلاء.',
+          explain: 'ما يغترون وقت النصر لأن النصر عادتهم، وما يجزعون إذا أصيبوا لأن الصبر طبعهم.',
+          strangeWords: [['نَالَتْ رِمَاحُهُمُ', 'أصابت وانتصرت'], ['مَجَازِيعاً', 'كثيري الجزع والهلع'], ['نِيلُوا', 'أُصيبوا من عدوهم']]
+        },
+        { id: 'e7', topic: 't1', page: '٧٤', title: 'عِزّة النفس في الفقر والتواضع في الغنى', poet: 'أحد الحكماء', pron: 'خُلُقَانِ (ضم الخاء واللام)، تِيهُ (كسر التاء)، بَطِراً (كسر الطاء)، فَتِهْ (كسر التاء وسكون الهاء)',
+          verses: [
+            ['خُلُقَانِ لَا أَرْضَى اخْتِلَافَهُمَا', 'تِيهُ الْغِنَى وَمَذَلَّةُ الْفَقْرِ'],
+            ['فَإِذَا غَنِيتَ فَلَا تَكُنْ بَطِراً', 'وَإِذَا افْتَقَرْتَ فَتِهْ عَلَى الدَّهْرِ'],
+            ['وَاصْبِرْ فَلَسْتَ بِوَاجِدٍ خُلُقاً', 'أَدْنَى إِلَى فَرَجٍ مِنَ الصَّبْرِ']
+          ],
+          context: 'الحث على الاعتدال والوقار؛ فلا يتكبر المرء عند الغنى ولا ينكسر ذلاً عند الفقر.',
+          explain: 'طبعان أكرههما: التكبر بالمال والذل بالفقر؛ إذا اغتنيت لا تتبطّر، وإذا افتقرت خلك شامخ وعزيز نفس واصبر، فالصبر أقرب طريق للفرج.',
+          strangeWords: [['تِيهُ الْغِنَى', 'التكبر بالمال'], ['بَطِراً', 'طاغياً متكبراً'], ['فَتِهْ عَلَى الدَّهْرِ', 'اشمخ بعزة نفس'], ['أَدْنَى', 'أقرب']]
+        },
+        { id: 'e8', topic: 't1', page: '٧٩', title: 'خبرة الأيام بلا بطر ولا انكسار', poet: 'عبد العزيز بن زرارة الكلابي', ytId: 'yTPW6p8AQHM',
+          verses: [
+            ['قَدْ عِشْتُ فِي الدَّهْرِ أَطْوَاراً عَلَى طُرُقٍ', 'شَتَّى فَصَادَفْتُ مِنْهَا اللَّيِّنَ وَالْبَشِعَا'],
+            ['كُلّاً بَلَوْتُ فَلَا النَّعْمَاءُ تُبْطِرُنِي', 'وَلَا تَخَشَّعْتُ مِنْ لَأْوَائِهَا جَزَعَا']
+          ],
+          context: 'مقارنة بين من يلزم الاعتدال عند تقلب الأيام وبين من يجزع؛ وشاهد من كلام الحكماء.',
+          explain: 'عشت تجارب كثيرة وشفت الحلو والمرّ؛ فلا النعمة تطغيني ولا الشدة تكسرني وتذلني.',
+          strangeWords: [['أَطْوَاراً', 'أحوالاً ومراحل'], ['الْبَشِعَا', 'الكريه الشديد'], ['بَلَوْتُ', 'جرّبت'], ['تَخَشَّعْتُ', 'ذللت وانكسرت'], ['لَأْوَائِهَا', 'شدتها وبلائها']]
+        },
+        { id: 'e9', topic: 't1', page: '٧٩', title: 'اتزان النفس أمام تقلّب الدهر', poet: 'البعيث أو تأبط شراً', ytId: '6oQYh4DQsUk',
+          verses: [['وَلَسْتُ بِمِفْرَاحٍ إِذَا الدَّهْرُ سَرَّنِي', 'وَلَا جَازِعٍ مِنْ صَرْفِهِ الْمُتَقَلِّبِ']],
+          context: 'نفس سياق ثبات النفس عند تقلب السراء والضراء.',
+          explain: 'ما أبالغ بالفرح والغرور إذا أقبلت الدنيا، ولا أنهار وأجزع إذا انقلبت علي.',
+          strangeWords: [['بِمِفْرَاحٍ', 'كثير الفرح البطر'], ['صَرْفِهِ', 'نوائبه وتقلباته']]
+        },
+        { id: 'e10', topic: 't1', page: '٧٩', title: 'الوقار والصبر وقت الشدائد', poet: 'ذو الخِرَق الطُّهَوي', pron: 'فِيئِي (كسر الفاء ومدها)، صُبُرٌ (ضم الصاد والباء)، نَزَقُ (فتح النون والزاي)',
+          verses: [['فِيئِي إِلَيْنَا فَإِنَّا مَعْشَرٌ صُبُرٌ', 'فِي الْجَدْبِ لَا خِفَّةٌ فِينَا وَلَا نَزَقُ']],
+          context: 'شاهد على الوقار والثبات وعدم الطيش وقت الشدة والضيق.',
+          explain: 'ارجعي لنا، ترى حنا قوم أهل صبر وقت القحط والضيق، ما فينا طيش ولا خفة عقل.',
+          strangeWords: [['فِيئِي', 'ارجعي'], ['الْجَدْبِ', 'القحط والشدة'], ['نَزَقُ', 'طيش وتسرّع']]
+        },
+        { id: 'e11', topic: 't1', page: '٧٩', title: 'ثبات القلب بين السراء والضراء', poet: 'علي بن المقرب العيوني', pron: 'فَرُوحُهَا (فتح الفاء وضم الراء)، جَزُوعُهَا (فتح الجيم وضم الزاي)',
+          verses: [['وَمَا أَنَا فِي السَّرَّاءِ يَوْماً فَرُوحُهَا', 'وَلَا أَنَا فِي الضَّرَّاءِ يَوْماً جَزُوعُهَا']],
+          context: 'استكمال شواهد الثبات والاعتدال للمؤمن المتزن.',
+          explain: 'ما يفقدني الفرح اتزاني في الرخاء، ولا يكسرني الجزع في وقت البلاء.',
+          strangeWords: [['فَرُوحُهَا', 'المبالغ في الفرح والبطر'], ['جَزُوعُهَا', 'كثير الجزع والشكوى']]
+        },
+
+        /* 2. الأخلاق والمروءة والإحسان (9) */
+        { id: 'e12', topic: 't2', page: '٧١', title: 'الغنى يفضح معدن اللئيم', poet: 'قال بعضهم', ytId: 'N4I19lyj734',
+          verses: [
+            ['فَإِنْ تَكُنِ الدُّنْيَا أَنَالَتْكَ ثَرْوَةً', 'فَأَصْبَحْتَ ذَا يُسْرٍ وَقَدْ كُنْتَ ذَا عُسْرِ'],
+            ['لَقَدْ كَشَفَ الْإِثْرَاءُ مِنْكَ خَلَائِقاً', 'مِنَ اللُّؤْمِ كَانَتْ تَحْتَ ثَوْبٍ مِنَ الْفَقْرِ']
+          ],
+          context: 'بيان أثر تقلّب الأحوال (الغنى والفقر) على النفوس؛ حيث يفضح الغنى أخلاق اللئيم بطراً وأشراً.',
+          explain: 'إذا الدنيا أعطتك مال وصرت غني بعد الفقر، ترى الغنى فضح أخلاقك السيئة اللي كان الفقر مغطيها.',
+          strangeWords: [['أَنَالَتْكَ', 'أعطتك'], ['الْإِثْرَاءُ', 'الغنى وكثرة المال'], ['خَلَائِقاً', 'طبائع وأخلاقاً'], ['اللُّؤْمِ', 'خسة النفس']]
+        },
+        { id: 'e13', topic: 't2', page: '٧٥', title: 'الحِلم وحفظ الجار', poet: 'قيس بن عاصم المنقري', pron: 'أَفْنُ (فتح الهمزة وسكون الفاء)، لُسْنُ (ضم اللام وسكون السين)، فُطْنُ (ضم الفاء وسكون الطاء)',
+          verses: [
+            ['إِنِّي امْرُؤٌ لَا شَائِنٌ حَسَبِي', 'دَنَسٌ يُغَيِّرُهُ وَلَا أَفْنُ'],
+            ['مِنْ مِنْقَرٍ فِي بَيْتِ مَكْرُمَةٍ', 'وَالْغُصْنُ يَنْبُتُ حَوْلَهُ الْغُصْنُ'],
+            ['خُطَبَاءُ حِينَ يَقُولُ قَائِلُهُمْ', 'بِيضُ الْوُجُوهِ أَعِفَّةٌ لُسْنُ'],
+            ['لَا يَفْطُنُونَ لِعَيْبِ جَارِهِمُ', 'وَهُمُ لِحِفْظِ جِوَارِهِ فُطْنُ']
+          ],
+          context: 'قصة حِلم قيس بن عاصم المنقري العجيب حين أُتي بابنه مقتولاً وبابن أخيه قاتله، فعفا عنه وقال هذه الأبيات.',
+          explain: 'أنا رجل ما يشوّه شرفي عيب ولا ضعف عقل، من بيت مجد وفصاحة وعفة؛ يتغافلون عن عيوب جارهم، لكنهم أشد الناس نباهة وحرصاً على حمايته.',
+          strangeWords: [['شَائِنٌ', 'عائب'], ['دَنَسٌ', 'عار ووسخ'], ['أَفْنُ', 'ضعف العقل'], ['لُسْنُ', 'فصحاء'], ['فُطْنُ', 'شديدو الانتباه']]
+        },
+        { id: 'e14', topic: 't2', page: '٨٠', title: 'فرح الكريم بعطائه', poet: 'أبو نوفل الثقفي', pron: 'يُنِيلُكَ (ضم الياء وكسر النون)، نَدَاهُ (فتح النون والدال)',
+          verses: [
+            ['وَلَئِنْ فَرِحْتَ بِمَا يُنِيلُكَ إِنَّهُ', 'لَبِمَا يُنِيلُكَ مِنْ نَدَاهُ أَفْرَحُ'],
+            ['مَا زَالَ يُعْطِي سَاكِتاً أَوْ نَاطِقاً', 'حَتَّى ظَنَنْتَ أَبَا عَقِيلٍ يَمْزَحُ']
+          ],
+          context: 'المؤمن المتزن إذا أعطى عطاءً لم يتكبر ولم يعظّم عطاءه بل يقدمه بسكينة وفرح.',
+          explain: 'إذا أنت فرحت بعطائه، فرحه هو إنه أعطاك أكبر؛ ومن كثر ما يعطي بسهولة تحسّه يمزح!',
+          strangeWords: [['يُنِيلُكَ', 'يعطيك'], ['نَدَاهُ', 'كرمه وجوده']]
+        },
+        { id: 'e15', topic: 't2', page: '٨١', title: 'النعمة تقلب اللئيم على أصحابه', poet: 'البارودي', pron: 'كَرَامَةً (فتح الكاف والراء)',
+          verses: [['وَكَذَا اللَّئِيمُ إِذَا أَصَابَ كَرَامَةً', 'عَادَى الصَّدِيقَ وَمَالَ بِالْإِخْوَانِ']],
+          context: 'وصف غير المؤمن أو ضعيف الإيمان حين يتلقى النعم بأشر وبطر فتنحرف أخلاقه.',
+          explain: 'هذي عادة اللئيم؛ أول ما يجيه خير أو منصب ينقلب على أصحابه ويعادي إخوانه.',
+          strangeWords: [['أَصَابَ كَرَامَةً', 'نال مالاً أو منزلة'], ['مَالَ بِالْإِخْوَانِ', 'جفاهم وتغيّر عليهم']]
+        },
+        { id: 'e16', topic: 't2', page: '٨٢', title: 'جشع النفس التي لا ترتوي', poet: 'رؤبة بن العجاج', pron: 'يَلْهَمُهْ (فتح الياء وسكون اللام وفتح الهاء)، ظَمْآنَ (فتح الظاء وسكون الميم)',
+          verses: [['كَالْحُوتِ لَا يَكْفِيهِ شَيْءٌ يَلْهَمُهْ', 'يُصْبِحُ ظَمْآنَ وَفِي الْمَاءِ فَمُهْ']],
+          context: 'حال الجشع غير القانع الذي لا يقف عند حد ولا يلتذ بما في يده من النعم.',
+          explain: 'مثل الحوت اللي مهما بلع ما يشبع، ويصبح عطشان وفمه أصلاً وسط الماء!',
+          strangeWords: [['يَلْهَمُهْ', 'يبتلعه بشَرَه'], ['ظَمْآنَ', 'شديد العطش']]
+        },
+        { id: 'e17', topic: 't2', page: '١٠١', title: 'التعوّد على الخير', poet: 'البارودي', pron: 'وَاعْتَدْ (سكون العين وفتح التاء)، الدَّرَبُ (فتح الدال والراء)',
+          verses: [['وَاعْتَدْ عَلَى الْخَيْرِ فَالْمُوَفَّقُ مَنْ', 'هَذَّبَهُ الِاعْتِيَادُ وَالدَّرَبُ']],
+          context: 'بيان أن الشجاعة ومكارم الأخلاق تُكتسب بالتمرين والممارسة والدُّربة وتوطين النفس.',
+          explain: 'عوّد نفسك على الخير والإقدام؛ ترى الشخص الموفّق هو اللي صقلته العادة والتمرين المستمر.',
+          strangeWords: [['اعْتَدْ', 'تعوّد'], ['هَذَّبَهُ', 'نقّاه وأصلحه'], ['الدَّرَبُ', 'التمرّن والتدريب']]
+        },
+        { id: 'e18', topic: 't2', page: '١٠٩', title: 'جمال الإحسان والإنعام', poet: 'أبو الطيب المتنبي', ytId: '7cWO3xjj1h0',
+          verses: [['فَأَحْسَنُ وَجْهٍ فِي الْوَرَى وَجْهُ مُحْسِنٍ', 'وَأَيْمَنُ كَفٍّ فِيهِمُ كَفُّ مُنْعِمِ']],
+          context: 'السبب الثاني لطرد الهم وجلب السعادة: الإحسان إلى الخلق بالقول والفعل وأنواع المعروف.',
+          explain: 'أجمل وجه بين الناس هو وجه المحسن، وأكثر يد فيها خير وبركة هي يد الكريم المعطاء.',
+          strangeWords: [['الْوَرَى', 'الخلق'], ['أَيْمَنُ كَفٍّ', 'أكثرها يُمناً وبركةً']]
+        },
+        { id: 'e19', topic: 't2', page: '١١٠', title: 'لين الجانب وحسن الردّ', poet: 'قال الأول', pron: 'وَرِقٌ (فتح الواو وكسر الراء)، نَوَالِي (فتح النون)',
+          verses: [
+            ['إِلَّا تَكُنْ وَرِقٌ عِنْدِي أَجُودُ بِهَا', 'لِلسَّائِلِينَ فَإِنِّي لَيِّنُ الْعُودِ'],
+            ['لَا يَعْدَمُ السَّائِلُونَ الْخَيْرَ مِنْ خُلُقِي', 'إِمَّا نَوَالِي وَإِمَّا حُسْنُ مَرْدُودِي']
+          ],
+          context: 'إذا لم تسعفك الحال ببذل المال، فالإحسان يكون أيضاً بالكلمة الطيبة وحسن الردّ.',
+          explain: 'حتى لو ما عندي فلوس أعطيها للمحتاج، طبعي ليّن وكلامي طيب؛ ما يطلع السائل من عندي خالي، إما عطاء أو رد لطيف يجبر خاطره.',
+          strangeWords: [['وَرِقٌ', 'فضة ومال'], ['لَيِّنُ الْعُودِ', 'سهل الطبع سمح الخُلق'], ['نَوَالِي', 'عطائي'], ['مَرْدُودِي', 'ردّي وجوابي']]
+        },
+        { id: 'e20', topic: 't2', page: '٢٠٢', title: 'سعة الصدر كالوالد الرحيم', poet: 'قال الشاعر', pron: 'يُلْهِيهِ (ضم الياء وسكون اللام)',
+          verses: [['وَلَمْ يَكُنْ أَحَدٌ يُلْهِيهِ عَنْ أَحَدٍ', 'كَأَنَّهُ وَالِدٌ وَالنَّاسُ أَطْفَالُ']],
+          context: 'الجمع بين جلائل الأعمال ودقائقها وإعطاء كل شخص حقه كما في سيرة النبي ﷺ ومثال الشيخ ابن باز رحمه الله.',
+          explain: 'ما كان يشغله أحد عن أحد رغم كثرة مهامه، يعطي كل إنسان حقه واهتمامه كأنه أب والناس كلهم عياله.',
+          strangeWords: [['يُلْهِيهِ', 'يشغله ويصرفه']]
+        },
+
+        /* 3. الشجاعة ومواجهة الهمّ والأوهام (9) */
+        { id: 'e21', topic: 't3', page: '٩٩', title: 'جراح الأسر والهمّ الباطن', poet: 'أبو فراس الحمداني', pron: 'الْأُسَاةُ (ضم الهمزة)، بَادٍ (بكسر الدال منونة)',
+          verses: [['جِرَاحٌ تَحَامَاهَا الْأُسَاةُ مَخُوفَةٌ', 'وَسُقْمَانِ: بَادٍ مِنْهُمَا وَدَخِيلُ']],
+          context: 'وصف حال فاقد الإيمان حين يجتمع عليه خوف خارجي وقلق باطني يحرق الحشا؛ استشهد المؤلف ببيت أبي فراس وهو في الأسر.',
+          explain: 'جراح خطيرة الأطباء يتهربون من علاجها، ومرضان مع بعض: مرض ظاهر ومرض داخلي مخفي.',
+          strangeWords: [['تَحَامَاهَا', 'تجنّبها'], ['الْأُسَاةُ', 'الأطباء'], ['سُقْمَانِ', 'مرضان'], ['دَخِيلُ', 'داخلي مستتر']]
+        },
+        { id: 'e22', topic: 't3', page: '٩٩', title: 'الحزن الباطن والسقم الظاهر', poet: 'البارودي', pron: 'سَوْرَتِهِ (فتح السين وسكون الواو)',
+          verses: [['مَا بَيْنَ حُزْنٍ بَاطِنٍ أَكَلَ الْحَشَا', 'بِلَهِيبِ سَوْرَتِهِ وَسُقْمٍ بَادِي']],
+          context: 'قاله البارودي في منفاه بسرنديب لما بلغه نبأ وفاة زوجته، في سياق اجتماع الهم الداخلي والمرض الظاهر.',
+          explain: 'عايش بين حزن داخلي يأكل صدري بحرارته، وبين مرض وتعب واضح على جسمي.',
+          strangeWords: [['الْحَشَا', 'ما في داخل الصدر والبطن'], ['سَوْرَتِهِ', 'حدّته وشدته'], ['بَادِي', 'ظاهر']]
+        },
+        { id: 'e23', topic: 't3', page: '١٠٠', title: 'الموت بعِزّة لا بجبن', poet: 'أبو الطيب المتنبي', ytId: '-VCQFzz7ME8',
+          verses: [
+            ['غَيْرَ أَنَّ الْفَتَى يُلَاقِي الْمَنَايَا', 'كَالِحَاتٍ وَلَا يُلَاقِي الْهَوَانَا'],
+            ['وَإِذَا لَمْ يَكُنْ مِنَ الْمَوْتِ بُدٌّ', 'فَمِنَ الْعَجْزِ أَنْ تَمُوتَ جَبَانَا']
+          ],
+          context: 'عناية القرآن بخلق البطولة والإقدام، وأن الموت في مواطن العز أشرف من حياة الذل والجبن.',
+          explain: 'الرجل الشجاع يواجه الموت الكشر بوجهه ولا يرضى بالذل؛ وما دام الموت جاي لا محالة، فمن العجز إنك تموت وأنت جبان.',
+          strangeWords: [['الْمَنَايَا', 'الموت'], ['كَالِحَاتٍ', 'عابسات مخيفات'], ['الْهَوَانَا', 'الذل'], ['بُدٌّ', 'مفرّ ومهرب']]
+        },
+        { id: 'e24', topic: 't3', page: '١٥٤ و١٦١', title: 'طرد الهمّ والتوكل على الله', poet: 'الإمام الشافعي', ytId: '1sNILzBA0t8',
+          verses: [
+            ['سَهِرَتْ أَعْيُنٌ وَنَامَتْ عُيُونُ', 'فِي أُمُورٍ تَكُونُ أَوْ لَا تَكُونُ'],
+            ['فَادْرَأِ الْهَمَّ مَا اسْتَطَعْتَ عَنِ النَّفْـ', 'ـسِ فَحُمْلَانُكَ الْهَمَّ جُنُونُ'],
+            ['إِنَّ رَبّاً كَفَاكَ بِالْأَمْسِ مَا كَا', 'نَ سَيَكْفِيكَ فِي غَدٍ مَا يَكُونُ']
+          ],
+          context: 'السعي في إزالة أسباب الهم بنسيان المكاره الماضية ومحاربة الكآبة والتشاؤم مع حسن التوكل على الله.',
+          explain: 'ناس سهرانة شايلة هم أشياء يمكن تصير أو ما تصير وناس نايمة مرتاحة؛ ادفع الهم عن نفسك، ترى الله اللي كفاك هم أمس بيكفيك هم بكرة.',
+          strangeWords: [['فَادْرَأِ', 'ادفع وأبعد'], ['حُمْلَانُكَ', 'تحمّلك'], ['كَفَاكَ', 'تولّى أمرك وحفظك']]
+        },
+        { id: 'e25', topic: 't3', page: '١٦٠', title: 'التسليم لقضاء الله', poet: 'قال الشاعر', ytId: 'geLvySTTMTs',
+          verses: [['مَا قَضَى اللَّهُ كَائِنٌ لَا مَحَالَةْ', 'وَالشَّقِيُّ الْجَهُولُ مَنْ لَامَ حَالَةْ']],
+          context: 'المستقبل بيد الله وحده، وعلى العبد الأخذ بالأسباب والتوكل لا القلق واليأس.',
+          explain: 'اللي قدّره الله بيصير لا محالة، والتعيس الجاهل هو اللي يقعد يلوم حظه وحاله ويعترض.',
+          strangeWords: [['لَا مَحَالَةْ', 'لا بد واقعاً'], ['الشَّقِيُّ', 'التعيس'], ['لَامَ حَالَةْ', 'تضجر وسخط على قدره']]
+        },
+        { id: 'e26', topic: 't3', page: '١٧٨', title: 'أوهام لا تضرّ', poet: 'ضابئ بن الحارث', pron: 'تَضِيرُكَ (كسر الضاد)، ضَيْرَةً (فتح الضاد)، وَجِيبُ (فتح الواو وكسر الجيم)',
+          verses: [['وَرُبَّ أُمُورٍ لَا تَضِيرُكَ ضَيْرَةً', 'وَلِلْقَلْبِ مِنْ مَخْشَاتِهِنَّ وَجِيبُ']],
+          context: 'الحث على قوة القلب وعدم الاستسلام للأوهام والخيالات الفاسدة وتضخيم المخاوف.',
+          explain: 'كم من أمور ما تضرّك بأي شيء أبداً، ومع ذلك قلبك يرجف ويخفق بقوة بس من الخوف منها!',
+          strangeWords: [['لَا تَضِيرُكَ', 'لا تضرّك'], ['مَخْشَاتِهِنَّ', 'الخوف منهن'], ['وَجِيبُ', 'اضطراب وخفقان القلب']]
+        },
+        { id: 'e27', topic: 't3', page: '١٧٨', title: 'ترقّب المكروه أشدّ من وقوعه', poet: 'البحتري', pron: 'ارْتِقَابُهُ (كسر الهمزة والتاء)، أَبْرَحُ (فتح الهمزة والراء)',
+          verses: [['لَعَمْرُكَ مَا الْمَكْرُوهُ إِلَّا ارْتِقَابُهُ', 'وَأَبْرَحُ مِمَّا حَلَّ مَا يُتَوَقَّعُ']],
+          context: 'الخوف من الشر وتوقعه في أحيان كثيرة أشد إيلاماً للنفس من وقوع الشر نفسه.',
+          explain: 'لعمرك إن المصيبة الحقيقية هي قلق انتظارها؛ والشر اللي قاعد تتوقعه وتخاف منه يعذبك أكثر من الشر اللي وقع فعلاً.',
+          strangeWords: [['ارْتِقَابُهُ', 'انتظاره وترقّبه'], ['أَبْرَحُ', 'أشد وأشقّ'], ['حَلَّ', 'وقع ونزل']]
+        },
+        { id: 'e28', topic: 't3', page: '٢٠٦', title: 'ثبات القلب قبل الوقعة وبعدها', poet: 'عبد العزيز بن زرارة الكلابي', pron: 'وَقْعَتِهِ (فتح الواو وسكون القاف)',
+          verses: [['لَا يَمْلَأُ الْهَوْلُ قَلْبِي قَبْلَ وَقْعَتِهِ', 'وَلَا أَضِيقُ بِهِ ذَرْعاً إِذَا وَقَعَا']],
+          context: 'عدم الاسترسال مع الأوهام قبل وقوع المكروه، وتوطين النفس على الثبات عند نزوله.',
+          explain: 'ما يملأ الخوف قلبي قبل لا تصير المصيبة، ولا يضيق صدري وأنهار إذا صارت فعلاً.',
+          strangeWords: [['الْهَوْلُ', 'الفزع والأمر المخيف'], ['وَقْعَتِهِ', 'وقوعه'], ['لَا أَضِيقُ بِهِ ذَرْعاً', 'لا أعجز ولا أتبرّم']]
+        },
+        { id: 'e29', topic: 't3', page: '٢٠٦', title: 'عدم التحسّر على ماضٍ أو متوقّع', poet: 'البارودي', pron: 'أَتَعَتَّبُ (فتح الهمزة والتاء والعين وتشديد التاء)',
+          verses: [['وَلَسْتُ لِأَمْرٍ لَمْ يَكُنْ مُتَوَقِّعاً', 'وَلَسْتُ عَلَى شَيْءٍ مَضَى أَتَعَتَّبُ']],
+          context: 'نفس سياق راحة النفس من أوهام المستقبل والندم على الماضي.',
+          explain: 'ما أقعد أتوقع الشر قبل لا يجي، ولا أتحسّر وأتعتّب على شيء فات وانتهى.',
+          strangeWords: [['أَتَعَتَّبُ', 'أتأسف وأتذمر وألوم']]
+        },
+
+        /* 4. لذة العلم والعمل وترك الفراغ (9) */
+        { id: 'e30', topic: 't4', page: '١١٧', title: 'القلب كالرحى الدائرة', poet: 'الشيخ محمد الخضر حسين', pron: 'تُخْلِ (ضم التاء وسكون الخاء)، يَدُرْ (فتح الياء وضم الدال)، تُدِرْهَا (ضم التاء وكسر الدال)، يُرْدِيهَا (ضم الياء)',
+          verses: [
+            ['لَا تُخْلِ نَفْسَكَ مِنْ فِكْرٍ تَجُولُ بِهِ', 'فِي الصَّالِحَاتِ فَحَبْسُ الْفِكْرِ يُضْنِيهَا'],
+            ['وَالْقَلْبُ إِنْ لَمْ يَدُرْ يَوْماً عَلَى رَشَدٍ', 'دَارَتْ عَلَيْهِ هُمُومٌ عَزَّ رَاقِيهَا'],
+            ['مِثْلَ الرَّحَى إِنْ تُدِرْهَا وَهْيَ خَاوِيَةٌ', 'مِنَ الطَّعَامِ فَإِنَّ الطَّحْنَ يُرْدِيهَا']
+          ],
+          context: 'التحذير من الفراغ والبطالة (مع قصة الشيخ ابن باز: «الراحة في العمل»)، وتشبيه ابن القيم للنفس بالرحى الدائرة.',
+          explain: 'لا تخلي نفسك فاضية بدون فكر نافع لأن تعطيل العقل يتعبه؛ والقلب إذا ما اشتغل بالخير التفّت عليه هموم صعب علاجها، مثل الرحى إذا دارت فاضية تأكل بعضها وتخرب.',
+          strangeWords: [['يُضْنِيهَا', 'يُضعفها'], ['عَزَّ رَاقِيهَا', 'صعب علاجها'], ['الرَّحَى', 'حجرا طحن الحبوب'], ['خَاوِيَةٌ', 'فارغة'], ['يُرْدِيهَا', 'يهلكها']]
+        },
+        { id: 'e31', topic: 't4', page: '١٢٢', title: 'الراحة على جسر التعب', poet: 'أبو تمام', ytId: '4pRcp-QwQJ8',
+          verses: [['بَصُرْتُ بِالرَّاحَةِ الْكُبْرَى فَلَمْ أَرَهَا', 'تُنَالُ إِلَّا عَلَى جِسْرٍ مِنَ التَّعَبِ']],
+          context: 'الاشتغال بمعالي الأمور والعلم أعظم أسباب السعادة، والنعيم لا يُدرك بالنعيم والراحة لا تُنال بالراحة.',
+          explain: 'تأملت الراحة الحقيقية الكبيرة، فما لقيتها تجي لأحد إلا بعد ما يعبر عليها فوق جسر من التعب.',
+          strangeWords: [['بَصُرْتُ', 'أدركت ببصيرة وعلم'], ['تُنَالُ', 'يُوصل إليها']]
+        },
+        { id: 'e32', topic: 't4', page: '١٢٢', title: 'لذة المروءة رغم أذاها', poet: 'أبو الطيب المتنبي', ytId: 'gRyePgJgswQ',
+          verses: [['تَلَذُّ لَهُ الْمُرُوءَةُ وَهْيَ تُؤْذِي', 'وَمَنْ يَعْشَقْ يَلَذَّ لَهُ الْغَرَامُ']],
+          context: 'أصحاب الهمم يستلذون التعب في طريق الشهامة والمعالي.',
+          explain: 'صاحب الشهامة يستمتع بطريق المرجلة حتى لو فيها تعب ومشقة، مثل العاشق اللي يستمتع بعذاب الحب.',
+          strangeWords: [['تَلَذُّ', 'تطيب'], ['الْمُرُوءَةُ', 'الشهامة ومكارم الأخلاق'], ['الْغَرَامُ', 'شدة العشق وعناؤه']]
+        },
+        { id: 'e33', topic: 't4', page: '١٢٢', title: 'لا بد دون الشهد من إبر النحل', poet: 'أبو الطيب المتنبي', ytId: 'JKuNMPTC3N8',
+          verses: [['تُرِيدِينَ لُقْيَانَ الْمَعَالِي رَخِيصَةً', 'وَلَا بُدَّ دُونَ الشَّهْدِ مِنْ إِبَرِ النَّحْلِ']],
+          context: 'تأكيد قاعدة أن بلوغ المعالي يحتاج بذلاً وصبراً على المشاق.',
+          explain: 'تبين توصلين للمجد بالساهل وببلاش؟ ما فيه عسل حلو تقدرين تاخذينه بدون لسع النحل!',
+          strangeWords: [['لُقْيَانَ', 'إدراك وبلوغ'], ['الْمَعَالِي', 'المراتب الرفيعة'], ['الشَّهْدِ', 'العسل الصافي']]
+        },
+        { id: 'e34', topic: 't4', page: '١٢٣', title: 'المرارة قبل الحلاوة', poet: 'أبو الطيب المتنبي', ytId: 'yG6Plb-6bH0',
+          verses: [['دُونَ الْحَلَاوَةِ فِي الزَّمَانِ مَرَارَةٌ', 'لَا تُخْتَطَى إِلَّا عَلَى أَهْوَالِهِ']],
+          context: 'ختام شواهد قاعدة «النعيم لا يُدرك بالنعيم».',
+          explain: 'قبل ما توصل لحلاوة الإنجاز، فيه مرارة وصعوبات ما تتجاوزها إلا باقتحام الأهوال.',
+          strangeWords: [['تُخْتَطَى', 'تُتجاوز'], ['أَهْوَالِهِ', 'شدائده ومخاوفه']]
+        },
+        { id: 'e35', topic: 't4', page: '١٢٣', title: 'لذة السهر في تنقيح العلوم', poet: 'الزمخشري', ytId: 'wKjoMRPxJd4',
+          verses: [
+            ['سَهَرِي لِتَنْقِيحِ الْعُلُومِ أَلَذُّ لِي', 'مِنْ وَصْلِ غَانِيَةٍ وَطِيبِ عِنَاقِ'],
+            ['وَصَرِيرُ أَقْلَامِي عَلَى صَفَحَاتِهَا', 'أَحْلَى مِنَ الدَّوْكَاءِ وَالْعُشَّاقِ'],
+            ['وَأَلَذُّ مِنْ نَقْرِ الْفَتَاةِ لِدُفِّهَا', 'نَقْرِي لِأُلْقِيَ الرَّمْلَ عَنْ أَوْرَاقِي'],
+            ['وَتَمَايُلِي طَرَباً لِحَلِّ عَوِيصَةٍ', 'فِي الدَّرْسِ أَشْهَى مِنْ مُدَامَةِ سَاقِي'],
+            ['وَأَبِيتُ سَهْرَانَ الدُّجَى وَتَبِيتُهُ', 'نَوْماً وَتَبْغِي بَعْدَ ذَاكَ لَحَاقِي']
+          ],
+          context: 'تعبير العلماء عن تفوّق اللذة العقلية في العلم والبحث على سائر اللذات الحسية، وتوبيخ الخامل في البيت الأخير.',
+          explain: 'سهري أراجع العلم ألذ عندي من ملذات الدنيا، وصوت القلم أحلى من الألحان، وفرحتي بحل مسألة صعبة لا تُوصف؛ وآخرتها أنا أسهر أتعلم وأنت نايم وتبي تلحقني؟',
+          strangeWords: [['تَنْقِيحِ', 'تهذيب وتحرير'], ['صَرِيرُ', 'صوت القلم'], ['الدَّوْكَاءِ وَالْعُشَّاقِ', 'مقامان موسيقيان'], ['عَوِيصَةٍ', 'مسألة صعبة'], ['الدُّجَى', 'ظلام الليل']]
+        },
+        { id: 'e36', topic: 't4', page: '١٢٣', title: 'لذة تدبّر أسرار القرآن', poet: 'السبكي', pron: 'مَعَانِ (كسر النون للوزن)، تَدِقُّ (كسر الدال وتشديد القاف)، مُعَانِ (ضم الميم)',
+          verses: [
+            ['لِأَسْرَارِ آيَاتِ الْكِتَابِ مَعَانِ', 'تَدِقُّ فَلَا تَبْدُو لِكُلِّ مُعَانِ'],
+            ['إِذَا بَارِقٌ قَدْ لَاحَ مِنْهَا لِنَاظِرِي', 'هَمَمْتُ قَرِيرَ الْعَيْنِ بِالطَّيَرَانِ']
+          ],
+          context: 'لذة استنباط المعاني الدقيقة من آيات القرآن الكريم.',
+          explain: 'آيات القرآن فيها أسرار عميقة ما تنكشف لأي عابر، وإذا لمع لي منها معنى خفي كدت أطير من الفرح وراحة البال.',
+          strangeWords: [['تَدِقُّ', 'تلطف وتغمض لعمقها'], ['بَارِقٌ لَاحَ', 'نور ومعنى ظهر'], ['قَرِيرَ الْعَيْنِ', 'مسروراً مطمئناً']]
+        },
+        { id: 'e37', topic: 't4', page: '١٢٣', title: 'أُنس الخلوة مع الكتب', poet: 'أحد الشعراء', pron: 'يَقَرُّ (فتح القاف وتشديد الراء)، سَوْرَةِ (فتح السين وسكون الواو)، طُرْفَةً (ضم الطاء)',
+          verses: [
+            ['وَأَطْيَبُ أَوْقَاتِي مِنَ الدَّهْرِ خَلْوَةٌ', 'يَقَرُّ بِهَا قَلْبِي وَيَصْفُو بِهَا ذِهْنِي'],
+            ['وَيَأْخُذُ لِي مِنْ سَوْرَةِ الْفِكْرِ نَشْوَةٌ', 'فَأَخْرُجُ مِنْ فَنٍّ وَأَدْخُلُ فِي فَنِّ'],
+            ['وَيَفْهَمُ مَا قَدْ قَالَ عَقْلِي تَصَوُّرِي', 'فَنَقْلِيَ عَنْ أُذْنِي وَسَمْعِي بِهَا مِنِّي'],
+            ['وَأَسْمَعُ مِنْ نَجْوَى الدَّفَاتِرِ طُرْفَةً', 'أُزِيلُ بِهَا هَمِّي وَأَجْلُو بِهَا حُزْنِي'],
+            ['يُنَادِمُنِي قَوْمٌ لَدَيَّ حَدِيثُهُمْ', 'فَمَا غَابَ مِنْهُمْ غَيْرُ شَخْصِهِمُ عَنِّي']
+          ],
+          context: 'سعادة الباحث والقارئ بالخلوة مع الكتب؛ و«القوم» هم العلماء المؤلفون الذين يقرأ كتبهم.',
+          explain: 'أجمل أوقاتي خلوتي اللي يصفى فيها ذهني، وأتنقل بين العلوم بفرحة، وأسمع من الكتب فوائد تطرد همي وحزني، ويجالسني فيها علماء كلامهم بين يدي وما غاب عني إلا أجسادهم.',
+          strangeWords: [['يَقَرُّ', 'يسكن ويطمئن'], ['سَوْرَةِ الْفِكْرِ', 'تدفّقه وشدته'], ['نَجْوَى الدَّفَاتِرِ', 'حديث الكتب'], ['طُرْفَةً', 'فائدة نادرة'], ['يُنَادِمُنِي', 'يجالسني ويؤانسني']]
+        },
+        { id: 'e38', topic: 't4', page: '١٢٤', title: 'عشق المجد وأُنس القلم', poet: 'الشيخ محمد الخضر حسين', pron: 'يَلَذَّ (فتح الياء واللام)، رُمْتُ (ضم الراء)، يَرَاعٌ (فتح الياء)، الطِّرْسِ (كسر الطاء)',
+          verses: [
+            ['أَسْهَرُ اللَّيْلَ وَإِنْ طَالَ وَمَنْ', 'يَعْشَقِ الْمَجْدَ يَلَذَّ السَّهَرَا'],
+            ['لَسْتُ آسَى إِنْ مَضَى لَيْلٌ وَمَا', 'صَاحِبٌ زَارَ وَلَا ضَيْفٌ سَرَى'],
+            ['هُوَ ذَا الْفِكْرُ يُنَاجِينِي مَتَى', 'رُمْتُ أُنْساً ضَحْوَةً أَوْ سَحَرَا'],
+            ['لِي يَرَاعٌ كُلَّمَا اسْتَهْدَيْتُهُ', 'جَالَ فِي الطِّرْسِ وَأَهْدَى دُرَرَا'],
+            ['فَلْيَكُنْ فِي النَّاسِ بُخْلٌ إِنَّنِي', 'لَسْتُ مِمَّنْ يَشْتَكِي بُخْلَ الْوَرَى']
+          ],
+          context: 'استغناء العالم بفكره وقلمه عن وحشة الوحدة وعن احتياجه للناس.',
+          explain: 'أسهر الليل لأن محب المجد يستلذ السهر؛ وما أحزن إذا ما زارني أحد، ففكري يؤانسني وقلمي يكتب الدرر على الورق، ومستغني عن بخل الناس.',
+          strangeWords: [['آسَى', 'أحزن'], ['سَرَى', 'سار ليلاً'], ['رُمْتُ', 'طلبت'], ['يَرَاعٌ', 'قلم'], ['الطِّرْسِ', 'الصحيفة والورق'], ['الْوَرَى', 'الناس']]
+        },
+
+        /* 5. الحمد والشكر والرضا والقناعة (7) */
+        { id: 'e39', topic: 't5', page: '٨٠', title: 'الحمد في الحالين', poet: 'قال الشاعر', pron: 'تَرَحٌ (فتح التاء والراء)',
+          verses: [['إِنْ نَابَهُ فَرَحٌ أَوْ جَاءَهُ تَرَحٌ', 'فِي الْحَالَتَيْنِ يَقُولُ: الْحَمْدُ لِلَّهِ']],
+          context: 'وصف السعيد حقاً الذي يوطّن نفسه على استقبال كل وارد بسكينة وحمد.',
+          explain: 'سواء جاه ما يفرحه أو نزل عليه ما يحزنه، حاله ثابت في الحالتين: الحمد لله.',
+          strangeWords: [['نَابَهُ', 'أصابه'], ['تَرَحٌ', 'هم وحزن']]
+        },
+        { id: 'e40', topic: 't5', page: '١٢٩', title: 'تضييع الحاضر بالقلق من الزوال', poet: 'قال الأول', ytId: '4opHkuPzYbU',
+          verses: [
+            ['أُحِبُّ لَيَالِيَ الْهَجْرِ لَا فَرَحاً بِهَا', 'عَسَى الدَّهْرُ يَأْتِي بَعْدَهَا بِوِصَالِ'],
+            ['وَأَكْرَهُ أَيَّامَ الْوِصَالِ لِأَنَّنِي', 'أَرَى كُلَّ وَصْلٍ مُحْكَمٌ بِزَوَالِ']
+          ],
+          context: 'وجوب أن يكون العبد «ابن يومه»؛ وأورد المؤلف البيتين كمثال لخطأ من يضيّع سعادة الحاضر خوفاً من زوالها.',
+          explain: 'أحب أيام الفراق مو فرح بها بس أمل في اللقاء، وأكره أيام اللقاء نفسها لأني طول الوقت خايف إنها بتنتهي وتزول!',
+          strangeWords: [['الْهَجْرِ', 'البعد'], ['وِصَالِ', 'لقاء'], ['مُحْكَمٌ بِزَوَالِ', 'مقضي عليه أن ينتهي']]
+        },
+        { id: 'e41', topic: 't5', page: '١٤٠', title: 'أركان الشكر الثلاثة', poet: 'قال الأول', ytId: 'zhKkZYGBBjg',
+          verses: [['أَفَادَتْكُمُ النَّعْمَاءُ عَنِّي ثَلَاثَةً', 'يَدِي وَلِسَانِي وَالضَّمِيرَ الْمُحَجَّبَا']],
+          context: 'معرفة نعم الله والتحدث بها وشكره عليها يطرد الهم، والشكر الكامل يجتمع بالقلب واللسان والجوارح.',
+          explain: 'نعمكم وإحسانكم عليّ خلّتني أشكركم بثلاثة أشياء: بيدي بالفعل، وبلساني بالثناء، وبقلبي المستور داخل صدري.',
+          strangeWords: [['النَّعْمَاءُ', 'النعمة'], ['الضَّمِيرَ الْمُحَجَّبَا', 'القلب المستور داخل الصدر']]
+        },
+        { id: 'e42', topic: 't5', page: '١٤٣', title: 'التخفّف بالرضا والبلايا مواهب', poet: 'أحد الحكماء', ytId: '4sqSyGe--zA',
+          verses: [
+            ['إِذَا اشْتَدَّتِ الْبَلْوَى تَخَفَّفْ بِالرِّضَا', 'عَنِ اللَّهِ قَدْ فَازَ الرَّضِيُّ الْمُرَاقِبُ'],
+            ['وَكَمْ نِعْمَةٍ مَقْرُونَةٍ بِبَلِيَّةٍ', 'عَلَى النَّاسِ تَخْفَى وَالْبَلَايَا مَوَاهِبُ']
+          ],
+          context: 'مقام الرضا عن الله في الضراء، وأن الرضا ليس غياب الألم بل عدم التسخّط والاعتراض.',
+          explain: 'إذا ثقل عليك البلاء خفّفه بالرضا عن الله؛ وكم نعمة عظيمة تجي مربوطة وسط مصيبة وما ينتبه لها الناس، وكثير من البلايا عطايا وهدايا.',
+          strangeWords: [['تَخَفَّفْ', 'هوّن الثقل'], ['الرَّضِيُّ', 'الراضي بقضاء الله'], ['مَقْرُونَةٍ', 'مصاحبة ومربوطة'], ['مَوَاهِبُ', 'عطايا']]
+        },
+        { id: 'e43', topic: 't5', page: '١٥٠', title: 'ميزان العيش الهنيء', poet: 'ابن العميد', pron: 'فَلْيَنْظُرَنَّ (فتح الفاء وسكون اللام وضم الظاء وتشديد النون)',
+          verses: [
+            ['مَنْ شَاءَ عَيْشاً هَنِيئاً يَسْتَفِيدُ بِهِ', 'فِي دِينِهِ ثُمَّ فِي دُنْيَاهُ إِقْبَالَا'],
+            ['فَلْيَنْظُرَنَّ إِلَى مَنْ فَوْقَهُ أَدَباً', 'وَلْيَنْظُرَنَّ إِلَى مَنْ دُونَهُ مَالَا']
+          ],
+          context: 'شرح الحديث النبوي: انظر في الدنيا لمن هو دونك لتشكر، وفي الدين والفضل لمن هو فوقك لتجتهد.',
+          explain: 'اللي يبي يعيش حياة مرتاحة وموفّقة، يناظر للأعلى منه في الدين والأدب عشان ينافسه، وللأقل منه في المال عشان يحمد الله ويقنع.',
+          strangeWords: [['عَيْشاً هَنِيئاً', 'حياة طيبة مريحة'], ['إِقْبَالَا', 'توفيقاً'], ['أَدَباً', 'علماً وحسن خلق'], ['دُونَهُ', 'أقل منه']]
+        },
+        { id: 'e44', topic: 't5', page: '١٥٢', title: 'غِنى النفس والقناعة', poet: 'أبو فراس الحمداني', ytId: 'IxAOxl7iJGs',
+          verses: [
+            ['إِنَّ الْغَنِيَّ هُوَ الْغَنِيُّ بِنَفْسِهِ', 'وَلَوَ انَّهُ عَارِي الْمَنَاكِبِ حَافِي'],
+            ['مَا كُلُّ مَا فَوْقَ الْبَسِيطَةِ كَافِياً', 'فَإِذَا قَنِعْتَ فَكُلُّ شَيْءٍ كَافِي']
+          ],
+          context: 'التحذير من مدّ العين إلى متاع الدنيا، وأن الغنى الحقيقي هو القناعة وغنى النفس.',
+          explain: 'الغني صدق هو غني النفس حتى لو فقير حافي؛ الدنيا كلها ما تكفي الطمّاع، لكن إذا قنعت فأي شيء بسيط بيكفيك.',
+          strangeWords: [['عَارِي الْمَنَاكِبِ', 'مكشوف الأكتاف كناية عن شدة الفقر'], ['الْبَسِيطَةِ', 'الأرض']]
+        },
+        { id: 'e45', topic: 't5', page: '٢٠٤', title: 'عمر الفتى أيام سروره', poet: 'قال الأول', pron: 'سَرَّهُ (فتح السين وتشديد الراء)',
+          verses: [['إِنَّمَا عُمْرُ الْفَتَى مَا سَرَّهُ', 'لَيْسَ عُمْرُ الْمَرْءِ طُولَ الْأَزْمِنَةْ']],
+          context: 'العاقل يعلم أن حياته قصيرة فلا يقصّرها بالهم والكدر، بل يصونها بالطمأنينة ومقارنة النعم.',
+          explain: 'عمرك الحقيقي هو اللحظات اللي عشتها مبسوط ومرتاح، مو مجرد عدد السنين الطويلة اللي مرت عليك.',
+          strangeWords: [['مَا سَرَّهُ', 'ما عاشه بسعادة وطمأنينة'], ['الْأَزْمِنَةْ', 'السنون والأوقات']]
+        },
+
+        /* 6. الدعاء والالتجاء إلى الله (3) */
+        { id: 'e46', topic: 't6', page: '١٦٥', title: 'الفرج في دعوة الله', poet: 'قال الشاعر', ytId: 'JYHw2iZ3-5A',
+          verses: [
+            ['وَإِنِّي لَأَدْعُو اللَّهَ وَالْأَمْرُ ضَيِّقٌ', 'عَلَيَّ فَمَا يَنْفَكُّ أَنْ يَتَفَرَّجَا'],
+            ['وَرُبَّ فَتًى ضَاقَتْ عَلَيْهِ وُجُوهُهُ', 'أَصَابَ لَهُ فِي دَعْوَةِ اللَّهِ مَخْرَجَا']
+          ],
+          context: 'الدعاء من أعظم أسباب صلاح المستقبل وانشراح الصدر وإزالة الكرب، وانتظار الفرج عبادة.',
+          explain: 'كل ما ضاقت عليّ الأمور ودعيت الله، ما يلبث الضيق إلا ينفرج؛ وكم شخص تسكرت بوجهه الأبواب ولقى له بالدعاء مخرجاً.',
+          strangeWords: [['مَا يَنْفَكُّ', 'لا يزال ولا يلبث'], ['وُجُوهُهُ', 'طرقه ومسالكه']]
+        },
+        { id: 'e47', topic: 't6', page: '١٦٥', title: 'إناخة الألم بباب الله', poet: 'قال الشاعر', pron: 'أَنَاخَ (فتح الهمزة والنون)، تَزَحْزَحَ (فتح التاء والزاي والحاء)',
+          verses: [
+            ['مَا ضَاقَ بِالْمَرْءِ أَمْرٌ فَاسْتَعَدَّ لَهُ', 'عِبَادَةَ اللَّهِ إِلَّا جَاءَهُ الْفَرَجُ'],
+            ['وَلَا أَنَاخَ بِبَابِ اللَّهِ ذُو أَلَمٍ', 'إِلَّا تَزَحْزَحَ عَنْهُ الْهَمُّ وَالْحَرَجُ']
+          ],
+          context: 'كلما اشتدت حاجة العبد لربه وألحّ في دعائه أقبل عليه اليسر والفرج.',
+          explain: 'ما ضاقت بشخص أموره ولجأ للعبادة والدعاء إلا جاه الفرج، ولا وقف متألم بباب الله إلا انزاح عنه الهم والضيق.',
+          strangeWords: [['أَنَاخَ', 'نزل وأقام بباب الله'], ['تَزَحْزَحَ', 'تنحّى وزال'], ['الْحَرَجُ', 'الضيق الشديد']]
+        },
+        { id: 'e48', topic: 't6', page: '١٦٧', title: 'الوقوف بباب الله', poet: 'الشيخ المكودي', ytId: 'NVjaD356UcE',
+          verses: [
+            ['إِذَا عَرَضَتْ لِي فِي زَمَانِي حَاجَةٌ', 'وَقَدْ أَشْكَلَتْ فِيهَا عَلَيَّ الْمَقَاصِدُ'],
+            ['وَقَفْتُ بِبَابِ اللَّهِ وَقْفَةَ ضَارِعٍ', 'وَقُلْتُ إِلَهِي إِنَّنِي لَكَ قَاصِدُ'],
+            ['وَلَسْتَ تَرَانِي وَاقِفاً عِنْدَ بَابِ مَنْ', 'يَقُولُ فَتَاهُ: سَيِّدِي الْيَوْمَ رَاقِدُ']
+          ],
+          context: 'سؤال الله كل حاجة صغيرة وكبيرة («سلوا الله حتى الشِّسْع») وعدم التذلل لأبواب المخلوقين.',
+          explain: 'إذا جاتني حاجة واحترت فيها، وقفت بباب الله متضرع وقلت يا رب أنا قاصدك؛ وما راح تشوفني أذل نفسي عند باب مخلوق يقول لي خادمه: سيدي اليوم نايم!',
+          strangeWords: [['أَشْكَلَتْ', 'التبست وصعبت'], ['ضَارِعٍ', 'متذلل خاشع'], ['فَتَاهُ', 'خادمه'], ['رَاقِدُ', 'نائم']]
+        },
+
+        /* 7. معاملة الناس وتجاهل الأذى وكلامهم (11) */
+        { id: 'e49', topic: 't7', page: '١٨٦', title: 'شفاعة المحاسن عند الذنب', poet: 'قال الأول', ytId: 'tY4gISVVy3s',
+          verses: [['وَإِذَا الْحَبِيبُ أَتَى بِذَنْبٍ وَاحِدٍ', 'جَاءَتْ مَحَاسِنُهُ بِأَلْفِ شَفِيعِ']],
+          context: 'معاملة الزوجة والقريب والصاحب بتذكّر المحاسن عند رؤية العيب، فلا يُقطع الود لأجل زلة تغمرها المحاسن.',
+          explain: 'إذا الحبيب أو الصاحب أخطأ مرة واحدة، محاسنه وأفعاله الطيبة تشفع له بألف شفيع.',
+          strangeWords: [['أَتَى بِذَنْبٍ', 'أخطأ زلة'], ['شَفِيعِ', 'وسيط يدفع العتاب']]
+        },
+        { id: 'e50', topic: 't7', page: '١٨٦', title: 'ألوف المحاسن تغفر الذنب الواحد', poet: 'أبو الطيب المتنبي', ytId: 'X5s5Al18i4U',
+          verses: [['فَإِنْ يَكُنِ الْفِعْلُ الَّذِي سَاءَ وَاحِداً', 'فَأَفْعَالُهُ اللَّائِي سَرَرْنَ أُلُوفُ']],
+          context: 'في نفس سياق المقارنة العادلة بين خطأ واحد ومحاسن كثيرة للإبقاء على المحبة.',
+          explain: 'إذا فيه موقف واحد ضايقك منه، تذكّر إن مواقفه اللي فرّحتك بالآلاف!',
+          strangeWords: [['سَاءَ', 'أحزن وضايق'], ['اللَّائِي', 'اللاتي'], ['سَرَرْنَ', 'أفرحن']]
+        },
+        { id: 'e51', topic: 't7', page: '١٨٩', title: 'الرفق بالناس كالزجاج', poet: 'أبو العتاهية', ytId: 'WqBIgUAsLRI',
+          verses: [
+            ['اقْبَلْ مِنَ النَّاسِ مَا تَيَسَّرْ', 'وَدَعْ مِنَ النَّاسِ مَا تَعَسَّرْ'],
+            ['فَإِنَّمَا النَّاسُ مِنْ زُجَاجٍ', 'إِنْ لَمْ تَرَفَّقْ بِهِ تَكَسَّرْ']
+          ],
+          context: 'قبول الناس والأبناء والوالدين على ما تيسر من أحوالهم وعدم الشدة المفرطة التي تنفّر القلوب.',
+          explain: 'خذ من الناس اللي يقدرون عليه وتيسّر منهم، واترك اللي يصعب عليهم؛ ترى الناس مثل الزجاج إذا ما رفقت بهم انكسروا.',
+          strangeWords: [['تَيَسَّرْ', 'سهل وأمكن'], ['تَعَسَّرْ', 'صعب'], ['تَرَفَّقْ', 'تلطف وتلين']]
+        },
+        { id: 'e52', topic: 't7', page: '١٨٩', title: 'السعي دون التعلّق بالنتائج', poet: 'بديع الزمان الهمذاني', pron: 'عَلَيَّ (فتح العين واللام وتشديد الياء المفتوحة)',
+          verses: [['وَعَلَيَّ أَنْ أَسْعَى وَلَيْسَ', 'عَلَيَّ إِدْرَاكُ النَّجَاحِ']],
+          context: 'نصيحة للوالد الذي يجتهد في تربية أولاده أو من يسعى في الإصلاح: ابذل السبب وسلّم النتائج لله ليرتاح قلبك.',
+          explain: 'دوري أنا إني أجتهد وأبذل السبب، أما النتيجة والنجاح فهي بيد الله مو بيدي.',
+          strangeWords: [['أَسْعَى', 'أبذل الجهد والسبب'], ['إِدْرَاكُ', 'تحقيق وبلوغ']]
+        },
+        { id: 'e53', topic: 't7', page: '١٩٢', title: 'الاستئناس بالذئب هرباً من البشر', poet: 'الأحيمر السعدي', ytId: '6ZFV7EfObaY',
+          verses: [
+            ['عَوَى الذِّئْبُ فَاسْتَأْنَسْتُ بِالذِّئْبِ إِذْ عَوَى', 'وَصَوَّتَ إِنْسَانٌ فَكِدْتُ أَطِيرُ'],
+            ['يَرَى اللَّهُ أَنِّي لِلْأَنِيسِ لَكَارِهٌ', 'وَتُبْغِضُهُمْ لِي مُقْلَةٌ وَضَمِيرُ']
+          ],
+          context: 'عاقبة من يركز على مساوئ الناس ويعمى عن محاسنهم؛ لن يجد بشراً بلا نقص وسيعزله ذلك كحال الصعاليك.',
+          explain: 'يوم عوى الذئب ارتحت له وأنست به، ولما سمعت صوت إنسان بغيت أطير من النفور! والله يعلم إني كاره مخالطة البشر بقلبي وعيني.',
+          strangeWords: [['اسْتَأْنَسْتُ', 'ارتحت وأنست'], ['لِلْأَنِيسِ', 'البشر'], ['مُقْلَةٌ', 'عين'], ['ضَمِيرُ', 'قلب']]
+        },
+        { id: 'e54', topic: 't7', page: '١٩٣', title: 'تفضيل السباع على الخلق', poet: 'الشنفرى', ytId: 'iAzm6WcNCN0',
+          verses: [
+            ['وَلِي دُونَكُمْ أَهْلُونَ سِيدٌ عَمَلَّسٌ', 'وَأَرْقَطُ زُهْلُولٌ وَعَرْفَاءُ جَيْأَلُ'],
+            ['أُولَئِكَ لَا مُسْتَوْدَعُ السِّرِّ ذَائِعٌ', 'لَدَيْهِمْ وَلَا الْجَانِي بِمَا جَرَّ يُخْذَلُ']
+          ],
+          context: 'نفس سياق تقبّل تفاوت طبائع البشر («نظرية الطبلون»)؛ ومن يطلب الكمال في الناس فكأنه يريد العيش مع الوحوش مثل الشنفرى.',
+          explain: 'عندي بدالكم أهل غيركم: ذئب سريع، ونمر أملس، وضبع كثيفة الشعر؛ هذولي ما يفشون السر ولا يخذلون رفيقهم إذا غلط!',
+          strangeWords: [['سِيدٌ عَمَلَّسٌ', 'ذئب سريع جريء'], ['أَرْقَطُ زُهْلُولٌ', 'نمر أملس'], ['عَرْفَاءُ جَيْأَلُ', 'ضبع كثيرة الشعر'], ['ذَائِعٌ', 'منتشر']]
+        },
+        { id: 'e55', topic: 't7', page: '٢٠٦', title: 'أذى المسيء يرجع عليه', poet: 'قال الأول', pron: 'مَعْنِ (فتح الميم وسكون العين)',
+          verses: [['ضَرَبَتْنِي بِكَفِّهَا ابْنَةُ مَعْنٍ', 'أَوْجَعَتْ كَفَّهَا وَمَا أَوْجَعَتْنِي']],
+          context: 'أذية الناس بالقول السيء لا تضرك إلا إذا أشغلت نفسك بها، بل تعود بالضرر على المسيء نفسه.',
+          explain: 'حاولت تضربني بكفها فتعوّرت يدها هي وأنا ما تأثرت ولا حسيت بشيء؛ كناية عن إن أذى المسيء يرجع عليه.',
+          strangeWords: [['أَوْجَعَتْ كَفَّهَا', 'تضرر المسيء نفسه بإساءته']]
+        },
+        { id: 'e56', topic: 't7', page: '٢٠٨', title: 'الإعراض عن السفيه', poet: 'قال بعض الشعراء', pron: 'فَسْلٍ (فتح الفاء وسكون السين)، حُمُقَا (ضم الحاء والميم)',
+          verses: [
+            ['إِنِّي لَأُعْرِضُ عَنْ أَشْيَاءَ أَسْمَعُهَا', 'حَتَّى يَقُولَ رِجَالٌ إِنَّ بِي حُمُقَا'],
+            ['أَخْشَى جَوَابَ سَفِيهٍ لَا حَيَاءَ لَهُ', 'فَسْلٍ وَظَنَّ أُنَاسٍ أَنَّهُ صَدَقَا']
+          ],
+          context: 'الإعراض عن الجاهلين يحفظ للرجل عزته وراحته، كما قال عمر بن عبد العزيز: «التقيّ مُلْجَم».',
+          explain: 'أحياناً أسكت وأتغافل عن كلام أسمعه لين يحسبون إني ما أفهم، بس لأني أترفع عن الرد على سفيه ما يستحي، أخاف الناس يصدقون كذبه لو جادلته.',
+          strangeWords: [['أُعْرِضُ', 'أتغافل وأترك'], ['حُمُقَا', 'غباءً'], ['فَسْلٍ', 'رذل دنيء']]
+        },
+        { id: 'e57', topic: 't7', page: '٢٠٩', title: 'الاستهانة بطنين المسيء', poet: 'قال بعضهم', pron: 'طَنَّ (فتح الطاء وتشديد النون)',
+          verses: [['أَوَ كُلَّمَا طَنَّ الذُّبَابُ طَرَدْتُهُ', 'إِنَّ الذُّبَابَ - إِذًا - عَلَيَّ كَرِيمُ']],
+          context: 'الحكماء يعدّون الترفع عن الرد على التافهين والمسيئين من شرف النفس والأنفة.',
+          explain: 'يعني كل ما طنّت ذبابة بقعد أطاردها وأرد عليها؟ لو سويت كذا معناها عطيتها قدر وقيمة ما تستاهلها!',
+          strangeWords: [['طَنَّ', 'أصدر صوتاً مزعجاً'], ['كَرِيمُ', 'ذو قدر وقيمة']]
+        },
+        { id: 'e58', topic: 't7', page: '٢١٠', title: 'مراقبة الناس تمنع الظفر', poet: 'بشار بن برد', ytId: 'k5ZfO5JE_uc',
+          verses: [['مَنْ رَاقَبَ النَّاسَ لَمْ يَظْفَرْ بِحَاجَتِهِ', 'وَفَازَ بِالطَّيِّبَاتِ الْفَاتِكُ اللَّهِجُ']],
+          context: 'عدم جعل كلام الناس ومراقبتهم عائقاً لك عن تحقيق مآربك النافعة وأعمالك الجليلة.',
+          explain: 'اللي يقعد يحسب حساب كلام الناس على كل خطوة ما بيوصل لهدفه، واللي يفوز بالخير هو المقدام الجريء.',
+          strangeWords: [['لَمْ يَظْفَرْ', 'لم يفز'], ['الْفَاتِكُ', 'الجريء المقدام'], ['اللَّهِجُ', 'المثابر المولع بأمره']]
+        },
+        { id: 'e59', topic: 't7', page: '٢١١', title: 'من راقب الناس مات همّاً', poet: 'سلم الخاسر', ytId: 'Vs7EreJY50w',
+          verses: [['مَنْ رَاقَبَ النَّاسَ مَاتَ هَمّاً', 'وَفَازَ بِاللَّذَّةِ الْجَسُورُ']],
+          context: 'بيت سلم الخاسر (تلميذ بشار)؛ والإقدام على الأعمال النافعة بحكمة دون التفات للنقد الظالم.',
+          explain: 'اللي يراقب الناس ويشيل هم كلامهم يموت من الهم، وما يفوز بالراحة والنجاح إلا الشجاع المقدام.',
+          strangeWords: [['مَاتَ هَمّاً', 'قتله القلق'], ['الْجَسُورُ', 'الشجاع المقدام']]
+        }
+      ];
+
+      /* ==================== 5. SMART DICTIONARY ==================== */
+      function stripTashkeel(s) {
+        return String(s || '').replace(/[\u064B-\u065F\u0670]/g, '');
+      }
+      function normAr(w) {
+        return stripTashkeel(w).replace(/\u0640/g, '').replace(/[،؛؟.,!:"'()«»\-]/g, '').trim();
+      }
+
+      const DICTIONARY = {};
+      function indexStrangeWords(list) {
+        list.forEach(item => {
+          (item.strangeWords || []).forEach(([k, m]) => {
+            const nk = normAr(k);
+            if (nk && !DICTIONARY[nk]) DICTIONARY[nk] = m;
+            k.split(/\s+/).forEach(part => {
+              const np = normAr(part);
+              if (np.length > 2 && !DICTIONARY[np]) DICTIONARY[np] = m;
+            });
+          });
+        });
+      }
+      indexStrangeWords(BAIYYAH_VERSES);
+      indexStrangeWords(DEFAULT_EXCERPTS);
+
+      function lookupWord(rawWord) {
+        const n = normAr(rawWord);
+        if (DICTIONARY[n]) return { root: 'مفردة مشروحة', general: DICTIONARY[n], contextual: DICTIONARY[n] };
+        if (n.length > 3 && /^[وفبلك]/.test(n) && DICTIONARY[n.slice(1)]) {
+          const m = DICTIONARY[n.slice(1)];
+          return { root: 'مفردة مشروحة', general: m, contextual: m };
+        }
+        if (n.startsWith('ال') && DICTIONARY[n.slice(2)]) {
+          const m = DICTIONARY[n.slice(2)];
+          return { root: 'مفردة مشروحة', general: m, contextual: m };
+        }
+        return {
+          root: 'مفردة عربية',
+          general: `لفظة «${rawWord}» من ألفاظ العربية الفصحى الأصيلة.`,
+          contextual: 'وردت في سياق البيت لتقوية المعنى وإتمام الوزن الشعري.'
+        };
+      }
+
+      /* ==================== 6. APPLICATION STATE ==================== */
+      const savedBooksData = safeGet(KEYS.customBooks, {
+        book2Title: 'شرح رسالة الوسائل المفيدة للحياة السعيدة',
+        extraBooks: [],
+        extraExcerpts: [],
+        customYt: {}
+      });
+
+      const state = {
+        tab: 'library',
+        walletSub: 'words',
+        // Library drill-down: 'shelf' | 'baiyyah' | 'book2-topics' | 'topic-view' | 'custom-book'
+        libView: 'shelf',
+        activeTopicId: null,
+        activeCustomBookId: null,
+        topicSearch: '',
+
+        recitation: false,
+        revealed: new Set(),
+        openAccordions: new Set(),
+
+        wallet: safeGet(KEYS.wallet, []),
+        ankiMeta: safeGet(KEYS.anki, {}),
+        settings: Object.assign({
+          layout: 'stepped',
+          fontSize: 20,
+          showTashkeel: true
+        }, safeGet(KEYS.settings, {})),
+        booksData: savedBooksData,
+        timings: safeGet(KEYS.timings, {}),
+
+        modalWord: null,
+        activeYtUrl: '',
+        linkYtTargetId: null,
+        bookModalMode: 'add', // 'add' | 'edit-book2'
+        confirmCb: null,
+
+        ankiQueue: [], ankiIdx: 0, ankiFlipped: false,
+
+        // Audio state
+        audioLoaded: false, audioUrl: null, audioName: '', audioDur: 0,
+        waveformPeaks: [],
+        isPlaying: false, speeds: [0.75, 1, 1.25, 1.5], speedIdx: 1,
+        loopPoem: false, loopVerse: null, playVerse: null, activeVerse: null,
+        syncMode: false, syncTarget: 1, previewStop: null, rafId: null,
+        trim: { open: false, vNum: 1, start: 0, end: 5, dragging: null }
+      };
+
+      // Index any custom excerpts
+      indexStrangeWords(state.booksData.extraExcerpts || []);
+
+      /* ==================== 7. HELPERS & FIT ENGINE ==================== */
+      function escAttr(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function fmtTime(s) {
+        if (!s || isNaN(s)) return '00:00';
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      }
+      function fmtPrecise(s) {
+        if (s === null || s === undefined || isNaN(s)) return '00:00.0';
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+      }
+      function showText(t) {
+        return state.settings.showTashkeel ? t : stripTashkeel(t);
+      }
+      function extractYtId(url) {
+        const m = String(url || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+      function showToast(msg, type) {
+        const box = document.getElementById('toastBox');
+        const cls = type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-800';
+        const el = document.createElement('div');
+        el.className = `${cls} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-center`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2200);
+      }
+      function copyText(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+
+      let fitRaf = null;
+      function fitAllHemistichs() {
+        if (fitRaf) cancelAnimationFrame(fitRaf);
+        fitRaf = requestAnimationFrame(() => {
+          const basePx = Number(state.settings.fontSize) || 20;
+          document.querySelectorAll('.hemistich-line').forEach(el => {
+            const box = el.closest('.verse-stepped, .verse-classic');
+            if (!box) return;
+            const cw = box.clientWidth;
+            if (!cw || cw < 80) return;
+            el.style.fontSize = basePx + 'px';
+            const maxW = Math.max(120, cw - 18);
+            const sw = el.scrollWidth;
+            if (sw > maxW) {
+              const shrunk = Math.max(12, Math.floor((basePx * (maxW / sw)) * 10) / 10);
+              el.style.fontSize = shrunk + 'px';
+            }
+          });
+        });
+      }
+      window.addEventListener('resize', fitAllHemistichs, { passive: true });
+
+      /* ==================== 8. SHARED HTML BUILDERS ==================== */
+      function wordsHTML(text, fullVerse, sourceLabel) {
+        const saved = new Set(state.wallet.map(w => normAr(w.word)));
+        return showText(text).split(/\s+/).map(tok => {
+          const isSaved = saved.has(normAr(tok));
+          return `<span class="word-token ${isSaved ? 'saved-word' : ''}" data-action="open-word" data-word="${escAttr(tok)}" data-verse="${escAttr(fullVerse)}" data-src="${escAttr(sourceLabel)}">${tok}</span>`;
+        }).join('');
+      }
+
+      function verseBlockHTML(sadr, ajuz, fullVerse, sourceLabel, rkeyA) {
+        const hideA = state.recitation && !state.revealed.has(rkeyA);
+        const cls = state.settings.layout === 'classic' ? 'verse-classic' : 'verse-stepped';
+        return `
+          <div class="${cls}">
+            <div class="hemistich-box hemi-sadr">
+              <div class="hemistich-line font-bold">${wordsHTML(sadr, fullVerse, sourceLabel)}</div>
+            </div>
+            <div data-action="reveal-hemi" data-rkey="${rkeyA}" class="hemistich-box hemi-ajuz ${hideA ? 'is-hidden' : ''}">
+              <div class="hemistich-line font-bold">${wordsHTML(ajuz, fullVerse, sourceLabel)}</div>
+              <div class="reveal-hint absolute inset-0 items-center justify-center rounded-xl bg-emerald-50/90 border border-dashed border-emerald-400 text-xs font-bold text-emerald-700">
+                <i class="fa-solid fa-eye ml-1"></i>اضغط للكشف
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function strangeWordsHTML(strangeWords, fullVerse, sourceLabel) {
+        if (!strangeWords || !strangeWords.length) return '';
+        const pills = strangeWords.map(([w, m]) => `
+          <button data-action="open-word" data-word="${escAttr(w)}" data-verse="${escAttr(fullVerse)}" data-src="${escAttr(sourceLabel)}" class="text-right px-2.5 py-1 rounded-xl bg-white border border-amber-200/90 text-[11px] leading-snug hover:border-amber-400">
+            <span class="font-amiri font-bold text-amber-900 text-sm">${showText(w)}:</span>
+            <span class="text-slate-700">${m}</span>
+          </button>
+        `).join('');
+        return `
+          <div class="strange-words-box bg-amber-50/70 border border-amber-200/80 rounded-2xl p-2.5 space-y-1.5">
+            <div class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+              <span>🔑</span><span>مفاتيح الكلمات الغريبة</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${pills}</div>
+          </div>
+        `;
+      }
+
+      function recitationBtnHTML() {
+        const active = state.recitation;
+        return `
+          <button data-action="toggle-recitation" class="px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 shrink-0 ${active ? 'recitation-active-btn' : 'bg-white border-slate-200 text-slate-700'}">
+            <i class="fa-solid ${active ? 'fa-eye-slash' : 'fa-eye'}"></i>
+            <span>وضع التسميع</span>
+          </button>
+        `;
+      }
+
+      function ytIconBtnHTML(ytId, title) {
+        return `<button data-action="open-yt" data-ytid="${ytId}" data-yttitle="${escAttr(title)}" class="yt-icon-btn" title="استماع">${YT_SVG}</button>`;
+      }
+
+      function getAllBook2Excerpts() {
+        return DEFAULT_EXCERPTS.concat((state.booksData.extraExcerpts || []).filter(e => !e.customBookId));
+      }
+
+      /* ==================== 9. LIBRARY RENDERERS ==================== */
+      function renderLibrary() {
+        const mount = document.getElementById('libraryMount');
+        mount.classList.toggle('recitation-mode', state.recitation);
+
+        if (state.libView === 'shelf') renderShelf(mount);
+        else if (state.libView === 'baiyyah') renderBaiyyah(mount);
+        else if (state.libView === 'book2-topics') renderBook2Topics(mount);
+        else if (state.libView === 'topic-view') renderTopicView(mount);
+        else if (state.libView === 'custom-book') renderCustomBookView(mount);
+
+        fitAllHemistichs();
+      }
+
+      /* LEVEL 1: SHELF */
+      function renderShelf(mount) {
+        const b2Total = getAllBook2Excerpts().length;
+        const extraBooksHTML = (state.booksData.extraBooks || []).map(b => {
+          const cnt = (state.booksData.extraExcerpts || []).filter(e => e.customBookId === b.id).length;
+          return `
+            <div data-action="open-custom-book" data-bookid="${b.id}" class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-400 rounded-3xl p-4 sm:p-5 shadow-2xs flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid fa-book"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold text-slate-900 truncate">${b.title}</h3>
+                  <span class="text-xs text-slate-500">${cnt} مقتطف شعري</span>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
+            </div>
+          `;
+        }).join('');
+
+        mount.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">مكتبة الكتب والقصائد</h2>
+              <p class="text-xs text-slate-500">اختر كتاباً أو قصيدة للبدء في القراءة والحفظ</p>
+            </div>
+            <button data-action="open-add-book" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i><span>كتاب جديد</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3.5">
+            <!-- Book 1: Ba'iyyah Ibn al-Qayyim -->
+            <div data-action="open-baiyyah" class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-500 rounded-3xl p-4 sm:p-5 shadow-2xs transition">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                    <i class="fa-solid fa-scroll"></i>
+                  </div>
+                  <div class="min-w-0 space-y-1">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">بائية ابن القيم</h3>
+                    <p class="text-xs text-slate-500">في غضّ البصر — بدائع الفوائد</p>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">٢٦ بيتاً</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold"><i class="fa-solid fa-headphones ml-1"></i>مشغّل صوتي</span>
+                    </div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-slate-400"></i>
+              </div>
+            </div>
+
+            <!-- Book 2: الوسائل المفيدة -->
+            <div data-action="open-book2" class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-500 rounded-3xl p-4 sm:p-5 shadow-2xs transition">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                  </div>
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${state.booksData.book2Title}</h3>
+                      <button data-action="edit-book2-title" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 hover:text-emerald-700 flex items-center justify-center shrink-0" title="تعديل الاسم">
+                        <i class="fa-solid fa-pen text-[10px]"></i>
+                      </button>
+                    </div>
+                    <p class="text-xs text-slate-500">مختارات شعرية مرتّبة في ٧ مجلدات مواضيع</p>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">${b2Total} مقتطفاً</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">٧ مواضيع</span>
+                    </div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-slate-400"></i>
+              </div>
+            </div>
+
+            ${extraBooksHTML}
+          </div>
+        `;
+      }
+
+      /* LEVEL 2A: BA'IYYAH IBN AL-QAYYIM (CONTINUOUS 1 TO 26 — NO SUB-FILES!) */
+      function renderBaiyyah(mount) {
+        const audioBarHTML = !state.audioLoaded ? `
+          <div class="bg-white border border-slate-200 rounded-3xl p-3.5 shadow-2xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-headphones"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900">المشغّل الصوتي للقصيدة</p>
+                <p class="text-[11px] text-slate-500 truncate">ارفع ملف MP3/M4A لتشغيل وقص الأبيات</p>
+              </div>
+            </div>
+            <button data-action="upload-audio" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">رفع صوت</button>
+          </div>
+        ` : `
+          <div class="bg-white border border-emerald-200 rounded-3xl p-3.5 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button data-action="audio-toggle" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${state.isPlaying ? 'fa-pause' : 'fa-play'} text-xs"></i>
+                </button>
+                <button data-action="audio-prev" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-forward-step text-xs"></i></button>
+                <button data-action="audio-next" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-backward-step text-xs"></i></button>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900 truncate">${state.audioName}</p>
+                  <p id="audioTimeLabel" class="text-[10px] font-mono text-slate-500" dir="ltr">${fmtTime(document.getElementById('poemAudioEl').currentTime)} / ${fmtTime(state.audioDur)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-bold">
+                <button data-action="audio-speed" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-mono">${state.speeds[state.speedIdx]}x</button>
+                <button data-action="audio-loop-poem" class="w-8 h-8 rounded-lg border flex items-center justify-center ${state.loopPoem ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200'}" title="تكرار القصيدة"><i class="fa-solid fa-repeat"></i></button>
+                <button data-action="audio-toggle-sync" class="px-2.5 py-1.5 rounded-lg border ${state.syncMode ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50 text-amber-800 border-amber-200'}">مزامنة</button>
+                <button data-action="audio-delete-ask" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 flex items-center justify-center"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+              </div>
+            </div>
+            <!-- Interactive Waveform Canvas -->
+            <div class="h-12 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden cursor-pointer" id="mainWaveWrap">
+              <canvas id="mainWaveCanvas" class="wave-canvas"></canvas>
+            </div>
+            ${state.syncMode ? `
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold text-amber-900">البيت المطلوب (${state.syncTarget}/26):</span>
+                  <span class="font-amiri text-sm text-slate-800 mr-1">${BAIYYAH_VERSES[state.syncTarget - 1]?.sadr || ''}</span>
+                </div>
+                <button data-action="audio-mark-sync" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white font-bold">تثبيت البداية (Space)</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        const versesHTML = BAIYYAH_VERSES.map(v => {
+          const full = `${v.sadr} *** ${v.ajuz}`;
+          const isAct = state.activeVerse === v.num;
+          const isLoop = state.loopVerse === v.num;
+          const hasSync = state.timings[v.num] && typeof state.timings[v.num].start === 'number';
+          const audioBtns = state.audioLoaded ? `
+            <div class="flex items-center gap-1">
+              <button data-action="play-verse" data-vnum="${v.num}" class="w-7 h-7 rounded-lg ${isAct ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'} flex items-center justify-center text-[11px]" title="تشغيل البيت"><i class="fa-solid ${isAct && state.isPlaying ? 'fa-pause' : 'fa-play'}"></i></button>
+              <button data-action="loop-verse" data-vnum="${v.num}" class="w-7 h-7 rounded-lg ${isLoop ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center text-[11px]" title="تكرار البيت"><i class="fa-solid fa-repeat"></i></button>
+              <button data-action="open-trimmer" data-vnum="${v.num}" class="px-2 h-7 rounded-lg ${hasSync ? 'bg-slate-100 text-slate-700' : 'bg-slate-50 text-slate-400'} text-[10px] font-bold">قص / ضبط</button>
+            </div>
+          ` : '';
+
+          return `
+            <article id="verseCard-${v.num}" class="verse-card bg-white border border-slate-200 rounded-3xl p-4 shadow-2xs space-y-3 ${isAct ? 'audio-active' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">البيت ${v.num}</span>
+                ${audioBtns}
+              </div>
+              ${verseBlockHTML(v.sadr, v.ajuz, full, 'بائية ابن القيم — البيت ' + v.num, 'b-' + v.num)}
+              ${strangeWordsHTML(v.strangeWords, full, 'بائية ابن القيم — البيت ' + v.num)}
+              <div class="explanation-box bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-xs text-slate-700 leading-relaxed flex items-start gap-2">
+                <span class="shrink-0">💡</span>
+                <p>${v.explain}</p>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        mount.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl p-3.5 sm:p-4 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button data-action="go-home" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                  <i class="fa-solid fa-arrow-right text-[11px]"></i><span>رجوع</span>
+                </button>
+                <div class="min-w-0">
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">بائية ابن القيم</h2>
+                  <span class="text-[11px] text-slate-500">في غضّ البصر — ٢٦ بيتاً</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${ytIconBtnHTML('ErvkLVy1cOU', 'بائية ابن القيم')}
+                ${recitationBtnHTML()}
+              </div>
+            </div>
+          </div>
+
+          ${audioBarHTML}
+
+          <div class="space-y-3">${versesHTML}</div>
+        `;
+
+        if (state.audioLoaded) drawMainWaveform();
+      }
+
+      /* LEVEL 2B: BOOK 2 TOPIC FOLDERS */
+      function renderBook2Topics(mount) {
+        const allEx = getAllBook2Excerpts();
+        const foldersHTML = DEFAULT_TOPICS.map((t, idx) => {
+          const cnt = allEx.filter(e => e.topic === t.id).length;
+          return `
+            <div data-action="open-topic" data-topicid="${t.id}" class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-500 rounded-3xl p-4 shadow-2xs flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-base shrink-0">
+                  <i class="fa-solid ${t.icon}"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${idx + 1}. ${t.title}</h3>
+                  <span class="text-[11px] text-slate-500">${cnt} مقتطف شعري</span>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-left text-slate-400 text-xs shrink-0"></i>
+            </div>
+          `;
+        }).join('');
+
+        mount.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl p-3.5 sm:p-4 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button data-action="go-home" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-arrow-right text-[11px]"></i><span>رجوع</span>
+              </button>
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${state.booksData.book2Title}</h2>
+                <span class="text-[11px] text-slate-500">${allEx.length} مقتطفاً في ٧ مواضيع</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">${foldersHTML}</div>
+        `;
+      }
+
+      /* LEVEL 3: TOPIC EXCERPTS ACCORDION VIEW */
+      function renderTopicView(mount) {
+        const topic = DEFAULT_TOPICS.find(t => t.id === state.activeTopicId) || DEFAULT_TOPICS[0];
+        const q = normAr(state.topicSearch);
+        const list = getAllBook2Excerpts().filter(e => {
+          if (e.topic !== topic.id) return false;
+          if (!q) return true;
+          const hay = normAr(e.title + ' ' + (e.poet || '') + ' ' + (e.explain || '') + ' ' + e.verses.map(v => v.join(' ')).join(' '));
+          return hay.includes(q);
+        });
+
+        const cardsHTML = list.map(e => renderExcerptCardHTML(e)).join('') || `
+          <div class="bg-white border border-dashed border-slate-300 rounded-3xl p-8 text-center text-xs text-slate-500">لا توجد نتائج مطابقة للبحث.</div>
+        `;
+
+        mount.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button data-action="open-book2" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                  <i class="fa-solid fa-arrow-right text-[11px]"></i><span>المواضيع</span>
+                </button>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${topic.title}</h2>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-action="open-add-snippet" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"><i class="fa-solid fa-plus"></i></button>
+                ${recitationBtnHTML()}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[160px]">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="topicSearchInput" value="${escAttr(state.topicSearch)}" placeholder="ابحث في هذا الموضوع..." class="w-full pr-8 pl-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-500">
+              </div>
+              <button data-action="expand-all-topic" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold">فتح الكل</button>
+              <button data-action="collapse-all-topic" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold">إغلاق الكل</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">${cardsHTML}</div>
+        `;
+      }
+
+      function renderCustomBookView(mount) {
+        const book = (state.booksData.extraBooks || []).find(b => b.id === state.activeCustomBookId);
+        if (!book) { state.libView = 'shelf'; renderShelf(mount); return; }
+        const list = (state.booksData.extraExcerpts || []).filter(e => e.customBookId === book.id);
+        const cardsHTML = list.map(e => renderExcerptCardHTML(e)).join('') || `
+          <div class="bg-white border border-dashed border-slate-300 rounded-3xl p-8 text-center text-xs text-slate-500">لا توجد مقتطفات في هذا الكتاب بعد. اضغط «+» لإضافة أول مقتطف.</div>
+        `;
+
+        mount.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl p-3.5 sm:p-4 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button data-action="go-home" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-arrow-right text-[11px]"></i><span>رجوع</span>
+              </button>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${book.title}</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-action="open-add-snippet" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-plus"></i><span>مقتطف</span></button>
+              ${recitationBtnHTML()}
+            </div>
+          </div>
+          <div class="space-y-2.5">${cardsHTML}</div>
+        `;
+      }
+
+      function renderExcerptCardHTML(e) {
+        const isOpen = state.openAccordions.has(e.id);
+        const ytId = e.ytId || (state.booksData.customYt && state.booksData.customYt[e.id]);
+        const fullSample = e.verses.map(v => `${v[0]} *** ${v[1]}`).join(' | ');
+        const versesHTML = e.verses.map((v, i) => verseBlockHTML(v[0], v[1], `${v[0]} *** ${v[1]}`, e.title, `${e.id}-${i}`)).join('<div class="my-2 border-t border-slate-100"></div>');
+
+        const ytControl = ytId
+          ? ytIconBtnHTML(ytId, e.title)
+          : `<button data-action="open-link-yt" data-eid="${e.id}" class="w-7 h-7 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 flex items-center justify-center shrink-0" title="ربط رابط يوتيوب"><i class="fa-solid fa-link text-[11px]"></i></button>`;
+
+        return `
+          <article class="accordion-card bg-white border border-slate-200 rounded-3xl shadow-2xs overflow-hidden ${isOpen ? 'is-open' : ''}">
+            <div class="px-4 py-3.5 flex items-center justify-between gap-2">
+              <button data-action="toggle-accordion" data-eid="${e.id}" class="flex-1 flex items-center justify-between gap-2 text-right min-w-0">
+                <div class="min-w-0">
+                  <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${e.title}</h3>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
+                    ${e.poet ? `<span>${e.poet}</span>` : ''}
+                    ${e.page ? `<span>• ص ${e.page}</span>` : ''}
+                  </div>
+                </div>
+                <i class="accordion-chevron fa-solid fa-chevron-down text-slate-400 text-xs shrink-0"></i>
+              </button>
+              ${ytControl}
+            </div>
+
+            <div class="accordion-body">
+              <div class="accordion-inner">
+                <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
+                  <div>${versesHTML}</div>
+
+                  ${e.context ? `
+                    <div class="context-box bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3 text-xs text-slate-800 leading-relaxed">
+                      <span class="font-bold text-indigo-900 block mb-0.5">📖 سياق الصفحة ومن المقصود:</span>
+                      <p>${e.context}</p>
+                    </div>
+                  ` : ''}
+
+                  ${e.explain ? `
+                    <div class="explanation-box bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 leading-relaxed">
+                      <span class="font-bold text-slate-900">💡 الشرح بالعامي:</span> ${e.explain}
+                    </div>
+                  ` : ''}
+
+                  ${strangeWordsHTML(e.strangeWords, fullSample, e.title)}
+
+                  ${e.pron && !ytId ? `
+                    <div class="pronunciation-box bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3 text-xs text-slate-700 leading-relaxed">
+                      <span class="font-bold text-emerald-900">🎙️ ضبط النطق:</span> ${e.pron}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      /* ==================== 10. WALLET & ANKI SM-2 ==================== */
+      function updateWalletBadge() {
+        document.getElementById('headerWalletBadge').textContent = state.wallet.length;
+      }
+
+      function renderWallet() {
+        updateWalletBadge();
+        const now = Date.now();
+        const due = state.wallet.filter(w => !w.nextReview || w.nextReview <= now).length;
+        document.getElementById('walletTotalCount').textContent = state.wallet.length;
+        document.getElementById('walletDueCount').textContent = due;
+
+        const q = normAr(document.getElementById('walletSearchInput')?.value || '');
+        const items = state.wallet.filter(w => !q || normAr(w.word + ' ' + w.general + ' ' + w.source).includes(q));
+        const grid = document.getElementById('walletCardsGrid');
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-3xl p-8 text-center text-xs text-slate-500">المحفظة فارغة حالياً. انقر على أي كلمة في الأبيات لحفظها.</div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(w => `
+          <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-2xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-amiri text-2xl font-bold text-emerald-700 leading-none">${w.word}</h4>
+                <span class="text-[10px] text-slate-400 block mt-1">${w.source || ''}</span>
+              </div>
+              <button data-action="remove-wallet-word" data-word="${escAttr(w.word)}" class="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">${w.general}</p>
+          </div>
+        `).join('');
+      }
+
+      function startAnki() {
+        const now = Date.now();
+        const due = state.wallet.filter(w => !w.nextReview || w.nextReview <= now);
+        state.ankiQueue = due.length ? due.slice() : state.wallet.slice();
+        state.ankiIdx = 0;
+        state.ankiFlipped = false;
+        renderAnkiCard();
+      }
+
+      function renderAnkiCard() {
+        const empty = document.getElementById('ankiEmptyBox');
+        const active = document.getElementById('ankiActiveBox');
+        if (!state.ankiQueue.length || state.ankiIdx >= state.ankiQueue.length) {
+          empty.classList.remove('hidden');
+          active.classList.add('hidden');
+          if (state.wallet.length && state.ankiIdx >= state.ankiQueue.length) {
+            empty.querySelector('p').textContent = 'أحسنت! أنهيت مراجعة جميع البطاقات';
+          }
+          return;
+        }
+        empty.classList.add('hidden');
+        active.classList.remove('hidden');
+
+        const item = state.ankiQueue[state.ankiIdx];
+        document.getElementById('ankiProgressBadge').textContent = `بطاقة ${state.ankiIdx + 1} من ${state.ankiQueue.length}`;
+        document.getElementById('ankiFrontWord').textContent = item.word;
+        document.getElementById('ankiFrontVerse').textContent = item.verse || '';
+        document.getElementById('ankiBackWord').textContent = item.word;
+        document.getElementById('ankiBackSource').textContent = item.source || '';
+        document.getElementById('ankiBackGeneral').textContent = item.general || '';
+        document.getElementById('ankiBackContext').textContent = item.contextual || '';
+
+        const cardEl = document.getElementById('ankiCardEl');
+        cardEl.classList.toggle('is-flipped', state.ankiFlipped);
+        document.getElementById('ankiRatingRow').classList.toggle('hidden', !state.ankiFlipped);
+      }
+
+      function rateAnki(q) {
+        const item = state.ankiQueue[state.ankiIdx];
+        if (!item) return;
+        let rep = item.reps || 0;
+        let ef = item.ef || 2.5;
+        let interval = item.interval || 1;
+        if (q < 4) { rep = 0; interval = 1; }
+        else {
+          rep++;
+          if (rep === 1) interval = q === 5 ? 4 : 1;
+          else if (rep === 2) interval = 6;
+          else interval = Math.round(interval * ef);
+        }
+        ef = Math.max(1.3, ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+        item.reps = rep; item.ef = ef; item.interval = interval;
+        item.nextReview = Date.now() + interval * 86400000;
+
+        const idx = state.wallet.findIndex(w => normAr(w.word) === normAr(item.word));
+        if (idx > -1) state.wallet[idx] = item;
+        safeSet(KEYS.wallet, state.wallet);
+        safeSet(KEYS.anki, { lastSession: Date.now() });
+
+        state.ankiIdx++;
+        state.ankiFlipped = false;
+        renderAnkiCard();
+      }
+
+      /* ==================== 11. AUDIO ENGINE & WAVEFORM ==================== */
+      const audioEl = document.getElementById('poemAudioEl');
+
+      async function initAudioFromDB() {
+        const rec = await AudioDB.get('baiyyah_audio');
+        if (rec && rec.blob) loadAudioBlob(rec.blob, rec.name || 'بائية ابن القيم');
+      }
+
+      async function loadAudioBlob(blob, name) {
+        if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+        state.audioUrl = URL.createObjectURL(blob);
+        state.audioName = name;
+        state.audioLoaded = true;
+        audioEl.src = state.audioUrl;
+        audioEl.playbackRate = state.speeds[state.speedIdx];
+
+        // Decode lightweight waveform peaks
+        try {
+          const buf = await blob.arrayBuffer();
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const decoded = await ctx.decodeAudioData(buf);
+          const data = decoded.getChannelData(0);
+          const samples = 140;
+          const block = Math.floor(data.length / samples);
+          const peaks = [];
+          for (let i = 0; i < samples; i++) {
+            let max = 0;
+            for (let j = 0; j < block; j += 8) {
+              const v = Math.abs(data[i * block + j] || 0);
+              if (v > max) max = v;
+            }
+            peaks.push(max);
+          }
+          state.waveformPeaks = peaks;
+          ctx.close();
+        } catch (e) {
+          state.waveformPeaks = Array.from({ length: 120 }, () => 0.25 + Math.random() * 0.6);
+        }
+
+        if (state.libView === 'baiyyah') renderLibrary();
+      }
+
+      function drawMainWaveform() {
+        const canvas = document.getElementById('mainWaveCanvas');
+        const wrap = document.getElementById('mainWaveWrap');
+        if (!canvas || !wrap) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const peaks = state.waveformPeaks.length ? state.waveformPeaks : Array(80).fill(0.3);
+        const prog = state.audioDur ? (audioEl.currentTime / state.audioDur) : 0;
+        const barW = w / peaks.length;
+
+        peaks.forEach((p, i) => {
+          const x = i * barW;
+          const bh = Math.max(4, p * (h - 10));
+          const y = (h - bh) / 2;
+          ctx.fillStyle = (i / peaks.length) <= prog ? '#059669' : '#CBD5E1';
+          ctx.fillRect(x + 1, y, Math.max(1.5, barW - 2), bh);
+        });
+      }
+
+      function drawTrimWaveform() {
+        const canvas = document.getElementById('trimWaveCanvas');
+        const wrap = document.getElementById('trimWaveWrap');
+        if (!canvas || !wrap || !state.trim.open) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const dur = state.audioDur || 1;
+        const winStart = Math.max(0, state.trim.start - 4);
+        const winEnd = Math.min(dur, Math.max(winStart + 12, state.trim.end + 4));
+        const span = Math.max(1, winEnd - winStart);
+
+        const sX = ((state.trim.start - winStart) / span) * w;
+        const eX = ((state.trim.end - winStart) / span) * w;
+        const curX = ((audioEl.currentTime - winStart) / span) * w;
+
+        // Highlight selected region
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.14)';
+        ctx.fillRect(sX, 0, Math.max(2, eX - sX), h);
+
+        // Bars
+        const peaks = state.waveformPeaks;
+        if (peaks.length) {
+          const i0 = Math.floor((winStart / dur) * peaks.length);
+          const i1 = Math.min(peaks.length, Math.ceil((winEnd / dur) * peaks.length));
+          const count = Math.max(1, i1 - i0);
+          const bw = w / count;
+          for (let i = i0; i < i1; i++) {
+            const x = (i - i0) * bw;
+            const bh = Math.max(4, (peaks[i] || 0.2) * (h - 14));
+            ctx.fillStyle = (x >= sX && x <= eX) ? '#059669' : '#CBD5E1';
+            ctx.fillRect(x + 1, (h - bh) / 2, Math.max(1.5, bw - 2), bh);
+          }
+        }
+
+        // Start handle (emerald)
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(sX - 2, 0, 4, h);
+        // End handle (amber)
+        ctx.fillStyle = '#D97706';
+        ctx.fillRect(eX - 2, 0, 4, h);
+        // Playhead
+        if (curX >= 0 && curX <= w) {
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(curX - 1, 0, 2, h);
+        }
+      }
+
+      function getVerseRange(vNum) {
+        const t = state.timings[vNum];
+        if (!t || typeof t.start !== 'number') return null;
+        let end = t.end;
+        if (typeof end !== 'number') {
+          const next = state.timings[vNum + 1];
+          end = (next && typeof next.start === 'number') ? next.start : state.audioDur;
+        }
+        return { start: t.start, end };
+      }
+
+      function audioTick() {
+        const cur = audioEl.currentTime;
+        const lbl = document.getElementById('audioTimeLabel');
+        if (lbl) lbl.textContent = `${fmtTime(cur)} / ${fmtTime(state.audioDur)}`;
+        if (state.libView === 'baiyyah') drawMainWaveform();
+
+        if (state.trim.open) {
+          const tl = document.getElementById('trimLiveTime');
+          if (tl) tl.textContent = fmtPrecise(cur);
+          drawTrimWaveform();
+        }
+
+        if (state.previewStop !== null && cur >= state.previewStop) {
+          audioEl.pause();
+          state.previewStop = null;
+        }
+
+        if (state.loopVerse !== null) {
+          const r = getVerseRange(state.loopVerse);
+          if (r && cur >= r.end) audioEl.currentTime = r.start;
+        } else if (state.playVerse !== null) {
+          const r = getVerseRange(state.playVerse);
+          if (r && cur >= r.end) { audioEl.pause(); state.playVerse = null; }
+        }
+
+        // Highlight active verse
+        let found = null;
+        for (let i = 1; i <= 26; i++) {
+          const r = getVerseRange(i);
+          if (r && cur >= r.start && cur < r.end) { found = i; break; }
+        }
+        if (found !== state.activeVerse) {
+          state.activeVerse = found;
+          document.querySelectorAll('.verse-card').forEach(el => el.classList.remove('audio-active'));
+          if (found) {
+            const card = document.getElementById('verseCard-' + found);
+            if (card) card.classList.add('audio-active');
+          }
+        }
+
+        if (!audioEl.paused) state.rafId = requestAnimationFrame(audioTick);
+      }
+
+      audioEl.addEventListener('loadedmetadata', () => {
+        state.audioDur = audioEl.duration || 0;
+        if (state.libView === 'baiyyah') renderLibrary();
+      });
+      audioEl.addEventListener('play', () => {
+        state.isPlaying = true;
+        state.rafId = requestAnimationFrame(audioTick);
+        if (state.libView === 'baiyyah') renderLibrary();
+      });
+      audioEl.addEventListener('pause', () => {
+        state.isPlaying = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        if (state.libView === 'baiyyah') renderLibrary();
+      });
+      audioEl.addEventListener('ended', () => {
+        if (state.loopPoem) { audioEl.currentTime = 0; audioEl.play(); }
+      });
+
+      document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        await AudioDB.put('baiyyah_audio', { blob: file, name: file.name });
+        await loadAudioBlob(file, file.name);
+        showToast('تم حفظ الملف الصوتي بنجاح', 'success');
+        e.target.value = '';
+      });
+
+      /* ==================== 12. MODALS ==================== */
+      function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+      function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+      function openWordModal(word, verse, src) {
+        const info = lookupWord(word);
+        state.modalWord = { word, verse, source: src, ...info };
+        document.getElementById('modalWordTitle').textContent = word;
+        document.getElementById('modalWordRoot').textContent = info.root;
+        document.getElementById('modalVerseContext').textContent = verse;
+        document.getElementById('modalGeneralMeaning').textContent = info.general;
+        document.getElementById('modalContextMeaning').textContent = info.contextual;
+        syncModalWalletBtn();
+        openModal('wordModal');
+      }
+
+      function syncModalWalletBtn() {
+        if (!state.modalWord) return;
+        const exists = state.wallet.some(w => normAr(w.word) === normAr(state.modalWord.word));
+        const btn = document.getElementById('modalWalletBtn');
+        btn.innerHTML = exists
+          ? '<i class="fa-solid fa-check"></i><span>محفوظة في المحفظة</span>'
+          : '<i class="fa-solid fa-bookmark"></i><span>حفظ في المحفظة</span>';
+        btn.className = exists
+          ? 'py-3 px-3 rounded-xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm'
+          : 'py-3 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm';
+      }
+
+      function openYtModal(ytId, title) {
+        state.activeYtUrl = `https://www.youtube.com/watch?v=${ytId}`;
+        document.getElementById('ytModalTitle').textContent = title;
+        document.getElementById('ytIframe').src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`;
+        document.getElementById('ytExternalLink').href = state.activeYtUrl;
+        openModal('ytModal');
+      }
+      function closeYtModal() {
+        document.getElementById('ytIframe').src = '';
+        closeModal('ytModal');
+      }
+
+      function openTrimmer(vNum) {
+        const v = BAIYYAH_VERSES[vNum - 1];
+        const r = getVerseRange(vNum);
+        state.trim = {
+          open: true, vNum,
+          start: r ? r.start : Math.max(0, audioEl.currentTime),
+          end: r ? r.end : Math.min(state.audioDur || 10, audioEl.currentTime + 6),
+          dragging: null
+        };
+        document.getElementById('trimmerBadge').textContent = `قص البيت ${vNum}`;
+        document.getElementById('trimmerVerseText').textContent = `${v.sadr} *** ${v.ajuz}`;
+        updateTrimLabels();
+        openModal('trimmerModal');
+        requestAnimationFrame(drawTrimWaveform);
+      }
+      function updateTrimLabels() {
+        document.getElementById('trimStartVal').textContent = fmtPrecise(state.trim.start);
+        document.getElementById('trimEndVal').textContent = fmtPrecise(state.trim.end);
+        drawTrimWaveform();
+      }
+
+      function applySettingsUI() {
+        document.documentElement.style.setProperty('--verse-size', state.settings.fontSize + 'px');
+        document.getElementById('fontSizeRange').value = state.settings.fontSize;
+        document.getElementById('fontSizeLabel').textContent = state.settings.fontSize + 'px';
+        document.getElementById('settingShowTashkeel').checked = !!state.settings.showTashkeel;
+
+        const isStepped = state.settings.layout === 'stepped';
+        document.getElementById('layoutBtn-stepped').className = `py-2.5 rounded-xl border text-xs font-bold ${isStepped ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+        document.getElementById('layoutBtn-classic').className = `py-2.5 rounded-xl border text-xs font-bold ${!isStepped ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+      }
+
+      function askConfirm(title, desc, cb) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmDesc').textContent = desc;
+        state.confirmCb = cb;
+        openModal('confirmModal');
+      }
+
+      /* ==================== 13. UNIFIED EVENT DELEGATION ==================== */
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('button, a.btn-tactile');
+        if (!btn) return;
+        btn.classList.add('btn-pressed');
+        const rect = btn.getBoundingClientRect();
+        const wave = document.createElement('span');
+        wave.className = 'ripple-wave';
+        const size = Math.max(rect.width, rect.height);
+        wave.style.width = wave.style.height = size + 'px';
+        wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btn.appendChild(wave);
+        setTimeout(() => wave.remove(), 500);
+      }, { passive: true });
+
+      document.addEventListener('pointerup', () => {
+        document.querySelectorAll('.btn-pressed').forEach(b => b.classList.remove('btn-pressed'));
+      }, { passive: true });
+
+      document.addEventListener('click', (e) => {
+        // Main waveform seek
+        const mWrap = e.target.closest('#mainWaveWrap');
+        if (mWrap && state.audioDur) {
+          const rect = mWrap.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          audioEl.currentTime = ratio * state.audioDur;
+          drawMainWaveform();
+          return;
+        }
+
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === 'close-modal-bg') {
+          if (e.target === target) target.classList.add('hidden');
+          return;
+        }
+        if (action === 'close-yt-bg') {
+          if (e.target === target) closeYtModal();
+          return;
+        }
+
+        e.stopPropagation();
+
+        switch (action) {
+          case 'go-home':
+            state.tab = 'library';
+            state.libView = 'shelf';
+            state.recitation = false;
+            switchTabUI();
+            renderLibrary();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+
+          case 'switch-tab':
+            state.tab = target.dataset.tab;
+            switchTabUI();
+            if (state.tab === 'wallet') {
+              renderWallet();
+              if (state.walletSub === 'anki') startAnki();
+            } else {
+              renderLibrary();
+            }
+            break;
+
+          case 'switch-wallet-sub':
+            state.walletSub = target.dataset.sub;
+            document.getElementById('walletSub-words').classList.toggle('hidden', state.walletSub !== 'words');
+            document.getElementById('walletSub-anki').classList.toggle('hidden', state.walletSub !== 'anki');
+            document.getElementById('walletSubBtn-words').className = `py-2.5 rounded-2xl flex items-center justify-center gap-1.5 ${state.walletSub === 'words' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}`;
+            document.getElementById('walletSubBtn-anki').className = `py-2.5 rounded-2xl flex items-center justify-center gap-1.5 ${state.walletSub === 'anki' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}`;
+            if (state.walletSub === 'anki') startAnki();
+            else renderWallet();
+            break;
+
+          case 'open-baiyyah':
+            state.libView = 'baiyyah';
+            state.recitation = false;
+            state.revealed.clear();
+            renderLibrary();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+
+          case 'open-book2':
+            state.libView = 'book2-topics';
+            state.recitation = false;
+            renderLibrary();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+
+          case 'open-topic':
+            state.libView = 'topic-view';
+            state.activeTopicId = target.dataset.topicid;
+            state.topicSearch = '';
+            state.recitation = false;
+            state.revealed.clear();
+            renderLibrary();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+
+          case 'open-custom-book':
+            state.libView = 'custom-book';
+            state.activeCustomBookId = target.dataset.bookid;
+            state.recitation = false;
+            renderLibrary();
+            break;
+
+          case 'toggle-recitation':
+            state.recitation = !state.recitation;
+            state.revealed.clear();
+            // Auto-expand topic cards when turning ON recitation mode
+            if (state.recitation && (state.libView === 'topic-view' || state.libView === 'custom-book')) {
+              const list = state.libView === 'topic-view'
+                ? getAllBook2Excerpts().filter(x => x.topic === state.activeTopicId)
+                : (state.booksData.extraExcerpts || []).filter(x => x.customBookId === state.activeCustomBookId);
+              list.forEach(x => state.openAccordions.add(x.id));
+            }
+            renderLibrary();
+            break;
+
+          case 'reveal-hemi': {
+            const rkey = target.dataset.rkey;
+            if (state.recitation) {
+              state.revealed.add(rkey);
+              target.classList.remove('is-hidden');
+            }
+            break;
+          }
+
+          case 'toggle-accordion': {
+            const eid = target.dataset.eid;
+            if (state.openAccordions.has(eid)) state.openAccordions.delete(eid);
+            else state.openAccordions.add(eid);
+            const card = target.closest('.accordion-card');
+            if (card) card.classList.toggle('is-open');
+            setTimeout(fitAllHemistichs, 180);
+            break;
+          }
+
+          case 'expand-all-topic':
+            getAllBook2Excerpts().filter(x => x.topic === state.activeTopicId).forEach(x => state.openAccordions.add(x.id));
+            renderLibrary();
+            break;
+
+          case 'collapse-all-topic':
+            getAllBook2Excerpts().filter(x => x.topic === state.activeTopicId).forEach(x => state.openAccordions.delete(x.id));
+            renderLibrary();
+            break;
+
+          case 'open-word':
+            openWordModal(target.dataset.word, target.dataset.verse, target.dataset.src);
+            break;
+
+          case 'toggle-word-wallet': {
+            if (!state.modalWord) return;
+            const idx = state.wallet.findIndex(w => normAr(w.word) === normAr(state.modalWord.word));
+            if (idx > -1) {
+              state.wallet.splice(idx, 1);
+              showToast('أُزيلت الكلمة من المحفظة');
+            } else {
+              state.wallet.unshift({ ...state.modalWord, savedAt: Date.now() });
+              showToast('تم حفظ الكلمة في المحفظة', 'success');
+            }
+            safeSet(KEYS.wallet, state.wallet);
+            syncModalWalletBtn();
+            updateWalletBadge();
+            if (state.tab === 'library') renderLibrary();
+            break;
+          }
+
+          case 'copy-modal-word':
+            if (state.modalWord) {
+              copyText(`الكلمة: ${state.modalWord.word}\nالمعنى: ${state.modalWord.general}\nالبيت: ${state.modalWord.verse}`);
+              showToast('تم النسخ بنجاح', 'success');
+            }
+            break;
+
+          case 'remove-wallet-word': {
+            const w = target.dataset.word;
+            state.wallet = state.wallet.filter(x => normAr(x.word) !== normAr(w));
+            safeSet(KEYS.wallet, state.wallet);
+            renderWallet();
+            showToast('تم الحذف');
+            break;
+          }
+
+          case 'copy-all-wallet':
+            if (!state.wallet.length) return showToast('المحفظة فارغة', 'warn');
+            copyText(state.wallet.map(w => `• ${w.word}: ${w.general}`).join('\n'));
+            showToast('تم نسخ جميع الكلمات', 'success');
+            break;
+
+          case 'clear-wallet-ask':
+            askConfirm('مسح المحفظة بالكامل', 'هل أنت متأكد من حذف جميع الكلمات المحفوظة؟', () => {
+              state.wallet = [];
+              safeSet(KEYS.wallet, []);
+              renderWallet();
+              showToast('تم مسح المحفظة');
+            });
+            break;
+
+          case 'anki-flip':
+            state.ankiFlipped = !state.ankiFlipped;
+            renderAnkiCard();
+            break;
+
+          case 'anki-rate':
+            rateAnki(Number(target.dataset.q));
+            break;
+
+          case 'anki-restart':
+            startAnki();
+            break;
+
+          case 'open-yt':
+            openYtModal(target.dataset.ytid, target.dataset.yttitle);
+            break;
+
+          case 'close-yt':
+            closeYtModal();
+            break;
+
+          case 'copy-yt-link':
+            copyText(state.activeYtUrl);
+            showToast('تم نسخ رابط يوتيوب', 'success');
+            break;
+
+          case 'open-link-yt':
+            state.linkYtTargetId = target.dataset.eid;
+            document.getElementById('customYtInput').value = '';
+            openModal('linkYtModal');
+            break;
+
+          case 'save-custom-yt': {
+            const id = extractYtId(document.getElementById('customYtInput').value);
+            if (!id) return showToast('الرجاء إدخال رابط يوتيوب صحيح', 'warn');
+            state.booksData.customYt = state.booksData.customYt || {};
+            state.booksData.customYt[state.linkYtTargetId] = id;
+            safeSet(KEYS.customBooks, state.booksData);
+            closeModal('linkYtModal');
+            renderLibrary();
+            showToast('تم ربط الفيديو بنجاح', 'success');
+            break;
+          }
+
+          case 'open-add-book':
+            state.bookModalMode = 'add';
+            document.getElementById('bookModalTitle').textContent = 'إضافة كتاب جديد';
+            document.getElementById('bookTitleInput').value = '';
+            openModal('bookModal');
+            break;
+
+          case 'edit-book2-title':
+            state.bookModalMode = 'edit-book2';
+            document.getElementById('bookModalTitle').textContent = 'تعديل اسم الكتاب';
+            document.getElementById('bookTitleInput').value = state.booksData.book2Title;
+            openModal('bookModal');
+            break;
+
+          case 'save-book-modal': {
+            const title = document.getElementById('bookTitleInput').value.trim();
+            if (!title) return showToast('اكتب اسم الكتاب', 'warn');
+            if (state.bookModalMode === 'edit-book2') {
+              state.booksData.book2Title = title;
+            } else {
+              state.booksData.extraBooks = state.booksData.extraBooks || [];
+              state.booksData.extraBooks.push({ id: 'cb_' + Date.now(), title });
+            }
+            safeSet(KEYS.customBooks, state.booksData);
+            closeModal('bookModal');
+            renderLibrary();
+            showToast('تم الحفظ', 'success');
+            break;
+          }
+
+          case 'open-add-snippet':
+            ['snipTitle', 'snipPoet', 'snipPage', 'snipVerses', 'snipContext', 'snipExplain', 'snipKeys'].forEach(id => {
+              document.getElementById(id).value = '';
+            });
+            openModal('snippetModal');
+            break;
+
+          case 'save-snippet': {
+            const title = document.getElementById('snipTitle').value.trim();
+            const rawV = document.getElementById('snipVerses').value.trim();
+            if (!title || !rawV) return showToast('العنوان والأبيات مطلوبة', 'warn');
+            const verses = rawV.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+              const parts = l.split('***');
+              return [parts[0].trim(), (parts[1] || '').trim()];
+            });
+            const rawK = document.getElementById('snipKeys').value.trim();
+            const strangeWords = rawK ? rawK.split('|').map(pair => {
+              const [k, m] = pair.split(':');
+              return [k ? k.trim() : '', m ? m.trim() : ''];
+            }).filter(x => x[0] && x[1]) : [];
+
+            const item = {
+              id: 'ex_' + Date.now(),
+              topic: state.libView === 'topic-view' ? state.activeTopicId : null,
+              customBookId: state.libView === 'custom-book' ? state.activeCustomBookId : null,
+              title,
+              poet: document.getElementById('snipPoet').value.trim(),
+              page: document.getElementById('snipPage').value.trim(),
+              verses,
+              context: document.getElementById('snipContext').value.trim(),
+              explain: document.getElementById('snipExplain').value.trim(),
+              strangeWords
+            };
+            state.booksData.extraExcerpts = state.booksData.extraExcerpts || [];
+            state.booksData.extraExcerpts.push(item);
+            indexStrangeWords([item]);
+            safeSet(KEYS.customBooks, state.booksData);
+            closeModal('snippetModal');
+            renderLibrary();
+            showToast('تمت إضافة المقتطف', 'success');
+            break;
+          }
+
+          case 'open-settings':
+            applySettingsUI();
+            openModal('settingsModal');
+            break;
+
+          case 'set-layout':
+            state.settings.layout = target.dataset.layout;
+            safeSet(KEYS.settings, state.settings);
+            applySettingsUI();
+            renderLibrary();
+            break;
+
+          case 'close-modal':
+            closeModal(target.dataset.target);
+            break;
+
+          case 'confirm-accept':
+            closeModal('confirmModal');
+            if (state.confirmCb) state.confirmCb();
+            state.confirmCb = null;
+            break;
+
+          /* --- Audio Controls --- */
+          case 'upload-audio':
+            document.getElementById('audioFileInput').click();
+            break;
+
+          case 'audio-toggle':
+            if (audioEl.paused) audioEl.play();
+            else audioEl.pause();
+            break;
+
+          case 'audio-prev': {
+            const v = Math.max(1, (state.activeVerse || 2) - 1);
+            const r = getVerseRange(v);
+            audioEl.currentTime = r ? r.start : Math.max(0, audioEl.currentTime - 5);
+            audioEl.play();
+            break;
+          }
+
+          case 'audio-next': {
+            const v = Math.min(26, (state.activeVerse || 0) + 1);
+            const r = getVerseRange(v);
+            audioEl.currentTime = r ? r.start : Math.min(state.audioDur, audioEl.currentTime + 5);
+            audioEl.play();
+            break;
+          }
+
+          case 'audio-speed':
+            state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+            audioEl.playbackRate = state.speeds[state.speedIdx];
+            renderLibrary();
+            break;
+
+          case 'audio-loop-poem':
+            state.loopPoem = !state.loopPoem;
+            renderLibrary();
+            break;
+
+          case 'audio-toggle-sync':
+            state.syncMode = !state.syncMode;
+            state.syncTarget = 1;
+            renderLibrary();
+            break;
+
+          case 'audio-mark-sync':
+            markSyncVerse();
+            break;
+
+          case 'audio-delete-ask':
+            askConfirm('حذف الملف الصوتي', 'سيتم حذف الصوت المحفوظ من المتصفح.', async () => {
+              audioEl.pause();
+              await AudioDB.del('baiyyah_audio');
+              state.audioLoaded = false;
+              state.waveformPeaks = [];
+              renderLibrary();
+              showToast('تم حذف الصوت');
+            });
+            break;
+
+          case 'play-verse': {
+            const n = Number(target.dataset.vnum);
+            const r = getVerseRange(n);
+            if (!r) return showToast('اضبط توقيت البيت أولاً من «قص / ضبط» أو «مزامنة»', 'warn');
+            if (state.activeVerse === n && state.isPlaying) {
+              audioEl.pause();
+            } else {
+              state.loopVerse = null;
+              state.playVerse = n;
+              audioEl.currentTime = r.start;
+              audioEl.play();
+            }
+            break;
+          }
+
+          case 'loop-verse': {
+            const n = Number(target.dataset.vnum);
+            const r = getVerseRange(n);
+            if (!r) return showToast('اضبط توقيت البيت أولاً', 'warn');
+            if (state.loopVerse === n) {
+              state.loopVerse = null;
+              audioEl.pause();
+            } else {
+              state.loopVerse = n;
+              state.playVerse = null;
+              audioEl.currentTime = r.start;
+              audioEl.play();
+            }
+            renderLibrary();
+            break;
+          }
+
+          case 'open-trimmer':
+            openTrimmer(Number(target.dataset.vnum));
+            break;
+
+          case 'close-trimmer':
+            state.trim.open = false;
+            audioEl.pause();
+            closeModal('trimmerModal');
+            break;
+
+          case 'trim-toggle-play':
+            if (audioEl.paused) audioEl.play();
+            else audioEl.pause();
+            break;
+
+          case 'trim-set-start':
+            state.trim.start = Math.max(0, audioEl.currentTime);
+            if (state.trim.end <= state.trim.start) state.trim.end = Math.min(state.audioDur, state.trim.start + 4);
+            updateTrimLabels();
+            break;
+
+          case 'trim-set-end':
+            state.trim.end = Math.min(state.audioDur, audioEl.currentTime);
+            if (state.trim.end <= state.trim.start) state.trim.start = Math.max(0, state.trim.end - 2);
+            updateTrimLabels();
+            break;
+
+          case 'trim-nudge': {
+            const side = target.dataset.side;
+            const d = Number(target.dataset.delta);
+            if (side === 'start') state.trim.start = Math.max(0, Math.min(state.trim.end - 0.2, state.trim.start + d));
+            else state.trim.end = Math.min(state.audioDur, Math.max(state.trim.start + 0.2, state.trim.end + d));
+            updateTrimLabels();
+            break;
+          }
+
+          case 'trim-preview': {
+            const mode = target.dataset.mode;
+            if (mode === 'full') {
+              audioEl.currentTime = state.trim.start;
+              state.previewStop = state.trim.end;
+            } else if (mode === 'start') {
+              audioEl.currentTime = state.trim.start;
+              state.previewStop = Math.min(state.trim.end, state.trim.start + 2);
+            } else {
+              audioEl.currentTime = Math.max(state.trim.start, state.trim.end - 2);
+              state.previewStop = state.trim.end;
+            }
+            audioEl.play();
+            break;
+          }
+
+          case 'trim-save': {
+            const n = state.trim.vNum;
+            state.timings[n] = { start: state.trim.start, end: state.trim.end };
+            if (document.getElementById('trimAutoLinkCheck').checked && n < 26) {
+              state.timings[n + 1] = state.timings[n + 1] || {};
+              state.timings[n + 1].start = state.trim.end;
+            }
+            safeSet(KEYS.timings, state.timings);
+            state.trim.open = false;
+            audioEl.pause();
+            closeModal('trimmerModal');
+            renderLibrary();
+            showToast(`تم حفظ قص البيت ${n}`, 'success');
+            break;
+          }
+
+          case 'trim-reset':
+            delete state.timings[state.trim.vNum];
+            safeSet(KEYS.timings, state.timings);
+            state.trim.open = false;
+            closeModal('trimmerModal');
+            renderLibrary();
+            showToast('تم مسح توقيت البيت');
+            break;
+        }
+      });
+
+      function markSyncVerse() {
+        const n = state.syncTarget;
+        const t = audioEl.currentTime;
+        state.timings[n] = state.timings[n] || {};
+        state.timings[n].start = t;
+        if (n > 1 && state.timings[n - 1]) state.timings[n - 1].end = t;
+        safeSet(KEYS.timings, state.timings);
+        if (n < 26) {
+          state.syncTarget = n + 1;
+        } else {
+          state.timings[26].end = state.audioDur;
+          safeSet(KEYS.timings, state.timings);
+          state.syncMode = false;
+          showToast('اكتملت مزامنة الأبيات الـ ٢٦!', 'success');
+        }
+        renderLibrary();
+      }
+
+      // Keyboard Spacebar for Quick Sync
+      document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && state.syncMode && state.libView === 'baiyyah' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          markSyncVerse();
+        }
+      });
+
+      // Live Input Listeners
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'topicSearchInput') {
+          state.topicSearch = e.target.value;
+          renderLibrary();
+          const inp = document.getElementById('topicSearchInput');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        } else if (e.target.id === 'walletSearchInput') {
+          renderWallet();
+        } else if (e.target.id === 'fontSizeRange') {
+          state.settings.fontSize = Number(e.target.value);
+          safeSet(KEYS.settings, state.settings);
+          applySettingsUI();
+          fitAllHemistichs();
+        }
+      });
+
+      document.getElementById('settingShowTashkeel').addEventListener('change', (e) => {
+        state.settings.showTashkeel = e.target.checked;
+        safeSet(KEYS.settings, state.settings);
+        renderLibrary();
+      });
+
+      function switchTabUI() {
+        document.getElementById('view-library').classList.toggle('hidden', state.tab !== 'library');
+        document.getElementById('view-wallet').classList.toggle('hidden', state.tab !== 'wallet');
+        document.getElementById('tabBtn-library').className = `px-4 py-1.5 rounded-xl flex items-center gap-1.5 ${state.tab === 'library' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600'}`;
+        document.getElementById('tabBtn-wallet').className = `px-4 py-1.5 rounded-xl flex items-center gap-1.5 ${state.tab === 'wallet' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600'}`;
+      }
+
+      /* ==================== 14. INITIALIZE ==================== */
+      window.addEventListener('load', () => {
+        applySettingsUI();
+        updateWalletBadge();
+        renderLibrary();
+        initAudioFromDB();
+      });
+    })();
+  </script>
+</body>
+</html>
+```
